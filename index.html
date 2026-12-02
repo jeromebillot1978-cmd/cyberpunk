@@ -473,7 +473,7 @@ button.pilot small{font-family:var(--fh);font-size:10px;letter-spacing:1px;color
         <div class="qz-meta"><span class="qz-cat">❤ +1 VIE</span><span class="qz-once">À CHAQUE DÉFAITE</span></div>
         <div class="qz-choices">
           <button type="button" class="qz-choice" id="qzPickQuiz"><kbd>1</kbd><span><b>🧠 RÉPONDRE À UNE QUESTION</b><small>Bonne réponse = la partie continue</small></span></button>
-          <button type="button" class="qz-choice ad" id="qzPickAd"><kbd>2</kbd><span><b>🎬 REGARDER UNE PUB</b><small>Vidéo jusqu'au bout = la partie continue</small></span></button>
+          <button type="button" class="qz-choice ad" id="qzPickAd"><kbd>2</kbd><span><b>🎬 REGARDER UNE PUB</b><small id="qzAdSub">Vidéo jusqu'au bout = la partie continue</small></span></button>
           <button type="button" class="qz-skip" id="qzPickNo"><kbd>3</kbd> NON MERCI</button>
         </div>
         <div class="qz-res" id="qzAdMsg" role="status" aria-live="polite"></div>
@@ -1675,7 +1675,9 @@ const Quiz=(()=>{
     $('qzChoice').classList.remove('hidden'); $('qzAsk').classList.add('hidden');
     $('qzTitle').textContent='🎈 CONTINUER LA PARTIE ?';
     $('qzPickQuiz').disabled=!bank().length;
-    $('qzPickAd').classList.toggle('hidden',!PG.rewardedSupported()); $('qzPickAd').disabled=false;
+    // Toujours affiché ; grisé là où la plateforme n'a pas de pub (site web, test local)
+    const adOk=PG.rewardedSupported(); $('qzPickAd').disabled=!adOk;
+    $('qzAdSub').textContent=adOk?'Vidéo jusqu\'au bout = la partie continue':'Pub indisponible ici (disponible sur Playgama)';
     const m=$('qzAdMsg'); m.className='qz-res'; m.textContent='';
     $('btnPause').classList.add('hidden'); hideTip();
     el.classList.remove('hidden','closing'); void el.offsetWidth; el.classList.add('open');
@@ -1739,7 +1741,7 @@ const Quiz=(()=>{
     if(mode==='choice'){
       const c=/^(Digit|Numpad)([1-3])$/.exec(e.code); if(!c) return;
       e.preventDefault(); e.stopPropagation();
-      if(c[2]==='1') pickQuiz(); else if(c[2]==='2'){ if(!$('qzPickAd').classList.contains('hidden')) pickAd(); } else pickNo();
+      if(c[2]==='1') pickQuiz(); else if(c[2]==='2') pickAd(); else pickNo();
       return;
     }
     if(answered) return;
