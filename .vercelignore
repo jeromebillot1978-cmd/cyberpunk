@@ -7,3 +7,7 @@ tests/
 node_modules/
 *.log
 CANAL-DES-PILOTES.md
+playgama/
+scripts/
+dist-playgama/
+dist-playgama.zip
