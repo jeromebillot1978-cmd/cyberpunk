@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+<!-- Playgama Bridge SDK : premier script de la page (voir js/playgama.js) -->
+<script src="https://bridge.playgama.com/v2/stable/playgama-bridge.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#05010c">
@@ -464,6 +466,7 @@ button.pilot small{font-family:var(--fh);font-size:10px;letter-spacing:1px;color
       <div class="ddesc" id="diffDescMenu"></div>
       <div class="best">RECORD <span id="bestMenuLabel"></span> : <b id="bestMenu">0</b></div>
       <div class="btnrow"><button class="btn" id="btnPlay" disabled>⏳ CONNEXION…</button>
+      <button class="btn2 hidden" id="btnLeaderboard">🏆 CLASSEMENT</button>
       <button class="btn2" id="btnChat">💬 CANAL DES PILOTES</button></div>
       <div class="needpseudo hidden" id="needPseudo" role="status">⚠ Choisissez un pseudo pour commencer.</div>
       <div class="help">Maintiens <kbd>CLIC</kbd> <kbd>ESPACE</kbd> ou le doigt sur l'écran pour monter.<br>Relâche pour redescendre.</div>
@@ -519,10 +522,26 @@ button.pilot small{font-family:var(--fh);font-size:10px;letter-spacing:1px;color
         <div class="stat"><div class="lbl">BITCOINS</div><div class="v" id="goCoins">0</div></div>
         <div class="stat"><div class="lbl">DISTANCE</div><div class="v" id="goDist">0 m</div></div>
       </div>
+      <div class="goonline" id="goOnline"></div>
       <div class="btnrow"><button class="btn" id="btnReplay">↻ REJOUER</button>
+      <button class="btn2 hidden" id="btnLeaderboard2">🏆 CLASSEMENT</button>
       <button class="btn2" id="btnNextPilot">👥 JOUEUR SUIVANT</button>
       <button class="btn2" id="btnChat2">💬 CANAL DES PILOTES</button></div>
       <div class="small">ou appuie sur Espace</div>
+    </div>
+  </div>
+
+  <!-- Classement Playgama (un classement par difficulté) -->
+  <div id="lb" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="lbTitle">
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-win">
+      <div class="modal-head">
+        <div><div class="modal-kicker">CLASSEMENT PLAYGAMA</div><div class="modal-title" id="lbTitle">🏆 TOP 10</div></div>
+        <button class="modal-x" data-close aria-label="Fermer">✕</button>
+      </div>
+      <div class="lb-tabs" id="lbTabs" role="tablist"></div>
+      <ol class="lb-list" id="lbList"></ol>
+      <div class="lb-msg" id="lbMsg"></div>
     </div>
   </div>
 
@@ -608,6 +627,7 @@ button.pilot small{font-family:var(--fh);font-size:10px;letter-spacing:1px;color
 </div>
 
 <!-- Banque de questions du quiz « seconde chance » (script classique, sans module) -->
+<script src="js/playgama.js"></script>
 <script src="js/quiz-questions.js"></script>
 <script>
 'use strict';
@@ -1740,6 +1760,8 @@ function gameOver(){
   $('goDist').textContent=Math.round(runDist/10)+' m';
   $('goMode').innerHTML=`${cd.emoji} MODE ${cd.label} · SCORE ×${fmtMul(cd.scoreMul)}`+(cid!==diffId?`<br><span style="font-size:10px;opacity:.8">Partie comptée en ${cd.label} (mode le plus facile utilisé)</span>`:'');
   $('recordBadge').classList.toggle('hidden',!newRecord);
+  $('goOnline').textContent='';
+  if(PG.lbVisible()) PG.setScore('best_'+cid, score).then(ok=>{ if(ok&&state==='over') $('goOnline').textContent='🏆 Score envoyé au classement Playgama'; });
   $('over').classList.remove('hidden'); $('hud').classList.add('hidden'); $('btnPause').classList.add('hidden');
   runMinOrder=D().order; renderDiffUI();
   canRestart=false; setTimeout(()=>canRestart=true,650);
@@ -2293,6 +2315,7 @@ window.addEventListener('keydown',e=>{
   if(n){ const d=DIFF_LIST[+n[2]-1]; if(d){ Sound.init(); setDifficulty(d.id); } return; }
   if(settingsOpen()){ if(k==='Escape'||k==='Enter'){ e.preventDefault(); closeSettings(); } return; }
   if(k==='KeyO'){ openSettings(); return; }
+  if(k==='KeyL'&&(state==='menu'||state==='over')&&PG.lbVisible()){ openLeaderboard(); return; }
   if(k==='KeyC'&&(state==='menu'||state==='over')){ openChat(); return; }
   if(k==='Space'||k==='ArrowUp'||k==='KeyW'||k==='Enter'){
     e.preventDefault(); if(e.repeat) return;
@@ -2355,6 +2378,55 @@ function frame(now){
   render();
 }
 requestAnimationFrame(frame);
+
+/* =========================================================
+   CLASSEMENT PLAYGAMA (Bridge SaaS)
+   Un classement par difficulté : best_beginner, best_intermediate,
+   best_pro. Playgama garde le meilleur score de chaque joueur.
+   ========================================================= */
+let lbMode=null;
+function renderLeaderboard(){
+  const tabs=$('lbTabs'); tabs.innerHTML='';
+  DIFF_LIST.forEach(d=>{
+    const b=document.createElement('button'); b.type='button'; b.className='lb-tab'+(d.id===lbMode?' on':''); b.style.setProperty('--c',d.color);
+    b.setAttribute('role','tab'); b.textContent=d.emoji+' '+(d.short||d.label);
+    b.addEventListener('click',()=>{ if(lbMode!==d.id){ lbMode=d.id; renderLeaderboard(); } });
+    tabs.appendChild(b);
+  });
+  const list=$('lbList'), msg=$('lbMsg'), mode=lbMode;
+  list.innerHTML='<li class="lb-row skel"></li><li class="lb-row skel"></li><li class="lb-row skel"></li>'; msg.textContent='';
+  PG.getEntries('best_'+mode).then(entries=>{
+    if(mode!==lbMode) return;                                   // onglet changé entre-temps
+    list.innerHTML='';
+    if(entries===null){ msg.textContent='Classement indisponible pour le moment.'; return; }
+    if(!entries.length){ const li=document.createElement('li'); li.className='lb-empty'; li.textContent='Aucun score pour l\'instant : sois le premier !'; list.appendChild(li); return; }
+    entries.slice(0,10).forEach((e,i)=>{
+      const r=e.rank||i+1, li=document.createElement('li'); li.className='lb-row'+(r<=3?' r'+r:'');
+      const rk=document.createElement('span'); rk.className='lb-rank'; rk.textContent=r===1?'🥇':r===2?'🥈':r===3?'🥉':String(r);
+      const who=document.createElement('span'); who.className='lb-who'; const nm=document.createElement('span'); nm.className='lb-name'; nm.textContent=e.name||'Pilote'; who.appendChild(nm);
+      const sc=document.createElement('span'); sc.className='lb-score'; sc.textContent=Number(e.score||0).toLocaleString('fr-FR');
+      li.append(rk,who,sc); list.appendChild(li);
+    });
+  });
+}
+function openLeaderboard(){
+  Sound.init();
+  if(PG.lbType()==='native_popup'){ PG.showNativePopup('best_'+creditedId()); return; }
+  if(!PG.lbVisible()) return;
+  lbMode=creditedId(); renderLeaderboard();
+  const el=$('lb'); el.classList.remove('hidden','closing'); void el.offsetWidth; el.classList.add('open'); document.body.classList.add('modal-open');
+}
+function closeLeaderboard(){
+  const el=$('lb'); if(!el.classList.contains('open')) return;
+  el.classList.remove('open'); el.classList.add('closing');
+  setTimeout(()=>{ el.classList.add('hidden'); el.classList.remove('closing'); if(!document.querySelector('.modal.open')) document.body.classList.remove('modal-open'); },240);
+}
+document.querySelectorAll('#lb [data-close]').forEach(b=>b.addEventListener('click',closeLeaderboard));
+window.addEventListener('keydown',e=>{ if($('lb').classList.contains('open')&&(e.code==='Enter'||e.code==='Space')){ e.preventDefault(); closeLeaderboard(); } },true);
+$('btnLeaderboard').addEventListener('click',openLeaderboard);
+$('btnLeaderboard2').addEventListener('click',openLeaderboard);
+// Boutons visibles seulement si Playgama propose un classement sur cette plateforme
+PG.init().then(()=>{ const v=PG.lbVisible(); $('btnLeaderboard').classList.toggle('hidden',!v); $('btnLeaderboard2').classList.toggle('hidden',!v); });
 
 /* =========================================================
    PONT VERS LES MODULES (pilotes, canal)
