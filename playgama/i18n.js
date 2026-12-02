@@ -5,6 +5,9 @@
 'use strict';
 window.SP_I18N = {
   en: {
+    epDay: 'DAY', epDusk: 'DUSK', epNight: 'NIGHT', epHud: 'EPISODE {n} · {p} · {m}/{l} m', epBanner: 'EPISODE {n} · {p}', epDone: 'EPISODE COMPLETE!',
+    epNext: '▶ NEXT EPISODE', epNextName: 'Next: episode {n} · {p} (a bit faster)', epBonusLbl: 'BONUS', epReached: 'Reached episode {n} · {p}',
+    chTitle: 'KEEP FLYING?', chText: 'Your balloon was hit! Choose how to get your life back (once per run).', chQuiz: 'ANSWER A QUESTION', chAd: 'WATCH AN AD', chGiveUp: 'GIVE UP',
     play: '▶ PLAY', leaderboard: 'LEADERBOARD', record: 'BEST', score: 'SCORE', speed: 'SPEED', level: 'LEVEL',
     life: 'LIFE ×{n}', second: '2ND CHANCE', secondUsed: 'Second chance already used', secondTip: 'One question or one ad to get a life back (once per run)',
     shield: 'SHIELD', magnet: 'MAGNET', turbo: 'TURBO', bonus: 'Bonus +5 ◆', malus: 'Penalty −15 %',
@@ -41,6 +44,9 @@ window.SP_I18N = {
     cat_SCIENCE: 'SCIENCE', cat_SPACE: 'SPACE', cat_NATURE: 'NATURE', cat_GEO: 'GEOGRAPHY', cat_TECH: 'TECH', cat_MATH: 'MATH', cat_BODY: 'HUMAN BODY',
   },
   fr: {
+    epDay: 'JOUR', epDusk: 'CRÉPUSCULE', epNight: 'NUIT', epHud: 'ÉPISODE {n} · {p} · {m}/{l} m', epBanner: 'ÉPISODE {n} · {p}', epDone: 'ÉPISODE TERMINÉ !',
+    epNext: '▶ ÉPISODE SUIVANT', epNextName: 'Ensuite : épisode {n} · {p} (un peu plus rapide)', epBonusLbl: 'BONUS', epReached: 'Épisode atteint : {n} · {p}',
+    chTitle: 'CONTINUER ?', chText: 'Ton ballon est touché ! Choisis comment récupérer ta vie (1 fois par partie).', chQuiz: 'RÉPONDRE À UNE QUESTION', chAd: 'VOIR UNE PUB', chGiveUp: 'ABANDONNER',
     play: '▶ JOUER', leaderboard: 'CLASSEMENT', record: 'RECORD', score: 'SCORE', speed: 'VITESSE', level: 'NIVEAU',
     life: 'VIE ×{n}', second: '2ᵉ CHANCE', secondUsed: 'Seconde chance déjà utilisée', secondTip: 'Une question ou une pub pour récupérer une vie (1 fois par partie)',
     shield: 'BOUCLIER', magnet: 'AIMANT', turbo: 'TURBO', bonus: 'Bonus +5 ◆', malus: 'Malus −15 %',

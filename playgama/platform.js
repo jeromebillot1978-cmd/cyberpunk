@@ -14,7 +14,7 @@ window.SPP = (() => {
   const B = () => window.bridge;
   let ready = false, paused = false, audioOn = true;
   const pauseFns = [], audioFns = [];
-  const KEYS = ['sp_diff', 'sp_best_beginner', 'sp_best_intermediate', 'sp_best_pro', 'sp_tips', 'sp_muted', 'sp_quiz_seen'];
+  const KEYS = ['sp_diff', 'sp_best_beginner', 'sp_best_intermediate', 'sp_best_pro', 'sp_tips', 'sp_muted', 'sp_quiz_seen', 'sp_best_ep'];
   const cache = {}, dirty = new Set();
   let timer = null;
 

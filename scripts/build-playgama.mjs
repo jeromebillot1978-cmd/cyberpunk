@@ -61,6 +61,13 @@ html.sp-boot body{visibility:hidden}
 .qz-ad.hidden{display:none}
 .lb-list li{display:flex;gap:10px;justify-content:space-between}
 .credits-note{margin-top:10px;font-size:11px;opacity:.6;line-height:1.4}
+.ep-hud{margin-top:4px;font-family:var(--fh);font-size:11px;letter-spacing:1px;color:#ffe14d;text-shadow:0 0 6px #ff9d00}
+.ep-hud i{display:block;height:4px;margin-top:3px;border-radius:2px;background:rgba(255,255,255,.15);overflow:hidden;max-width:180px}
+.ep-hud i b{display:block;height:100%;background:linear-gradient(90deg,#ff9d00,#ff2fd0)}
+.ch-text{margin:12px 0;text-align:center;color:#e6dcff;font-size:16px}
+.ch-btns{display:flex;flex-direction:column;gap:10px;align-items:stretch}
+.ch-btns .btn{display:flex;align-items:center;justify-content:center;gap:8px}
+.ch-ad{background:linear-gradient(90deg,#1fbf6a,#39ff88)!important;color:#05210f!important}
 /* Téléphone couché : boutons du haut en colonne à droite, le menu se range à leur gauche */
 @media (max-height:520px) and (orientation:landscape){ #topbtns{flex-direction:column} #menu{padding-right:88px !important} #settings .panel,#over .panel,#pauseScreen .panel{margin-right:60px} }
 `);
@@ -78,6 +85,7 @@ cut('<div id="wrap">', '<!-- Banque de questions', `<div id="wrap">
       <div id="score">0</div>
       <div class="coinrow">◆ <span id="coins">0</span> <span id="combo"></span></div>
       <div id="coinMsg" role="status" aria-live="polite"></div>
+      <div id="epHud" class="ep-hud"></div>
       <div id="lifeHud"><span style="color:#ff2a6d">${'${SP_ICON_HEART}'}</span> <span id="lifeTxt"></span> · <span id="quizHud"></span></div>
       <div id="powers">
         <div class="pw" id="pw-shield" style="color:#00e5ff"><span class="sp-i" data-i="shield"></span> <span data-t="shield"></span> <div class="bar"><i></i></div></div>
@@ -148,6 +156,35 @@ cut('<div id="wrap">', '<!-- Banque de questions', `<div id="wrap">
 
   <div id="tip"></div>
 
+  <!-- Fin d'épisode : pause naturelle (interstitiel au passage à l'épisode suivant) -->
+  <div id="epScreen" class="screen hidden">
+    <div class="panel">
+      <div class="sub" id="epDoneKicker"></div>
+      <div class="title" style="font-size:clamp(24px,6vw,38px)" id="epDoneTitle"></div>
+      <div class="stats">
+        <div class="stat"><div class="lbl" data-t="score"></div><div class="v" id="epScore">0</div></div>
+        <div class="stat"><div class="lbl" data-t="epBonusLbl"></div><div class="v" id="epBonus">0</div></div>
+      </div>
+      <div class="ddesc" id="epNextTxt"></div>
+      <button class="btn" id="btnNextEp" data-t="epNext"></button>
+      <div class="small" id="epHint"></div>
+    </div>
+  </div>
+
+  <!-- Seconde chance : le joueur choisit entre une question et une vidéo (une fois par partie) -->
+  <div id="chance" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="chTitle">
+    <div class="modal-backdrop"></div>
+    <div class="modal-win qz-win">
+      <div class="modal-head"><div><div class="modal-kicker" data-t="qzKicker"></div><div class="modal-title" id="chTitle" data-t="chTitle"></div></div></div>
+      <p class="ch-text" data-t="chText"></p>
+      <div class="ch-btns">
+        <button class="btn" id="chQuiz" type="button"><span class="sp-i" data-i="brain"></span> <span data-t="chQuiz"></span></button>
+        <button class="btn ch-ad" id="chAd" type="button"><span class="sp-i" data-i="video"></span> <span data-t="chAd"></span></button>
+        <button class="btn2" id="chGiveUp" type="button" data-t="chGiveUp"></button>
+      </div>
+    </div>
+  </div>
+
   <!-- Game Over -->
   <div id="over" class="screen hidden">
     <div class="panel">
@@ -193,7 +230,6 @@ cut('<div id="wrap">', '<!-- Banque de questions', `<div id="wrap">
       <div class="qz-list" id="qzList"></div>
       <div class="qz-res" id="qzResult" role="status" aria-live="assertive"></div>
       <div class="qz-hint" id="qzHint"></div>
-      <button class="btn2 qz-ad hidden" id="qzAd" type="button"><span class="sp-i" data-i="video"></span> <span data-t="qzAd"></span></button>
     </div>
   </div>
 </div>
@@ -297,7 +333,7 @@ rep(`  if(!hasPilot()){
   }
 `, '');
 rep("$('goMode').innerHTML=`${cd.emoji} MODE ${cd.label} · SCORE ×${fmtMul(cd.scoreMul)}`+(cid!==diffId?`<br><span style=\"font-size:10px;opacity:.8\">Partie comptée en ${cd.label} (mode le plus facile utilisé)</span>`:'');",
-  "$('goMode').innerHTML=`${cd.emoji} `+t('mode',{m:cd.label,x:fmtMul(cd.scoreMul)})+(cid!==diffId?`<br><span style=\"font-size:10px;opacity:.8\">${t('countedIn',{m:cd.label})}</span>`:'');");
+  "$('goMode').innerHTML=`${cd.emoji} `+t('mode',{m:cd.label,x:fmtMul(cd.scoreMul)})+'<br>'+t('epReached',{n:episode,p:epPhase(episode)})+(cid!==diffId?`<br><span style=\"font-size:10px;opacity:.8\">${t('countedIn',{m:cd.label})}</span>`:'');");
 // Fin de partie : classement Playgama à la place de l'événement Firebase
 rep(`  window.dispatchEvent(new CustomEvent('sunpilot:gameover',{detail:{
     score, mode:cid, bitcoins:coinsCount, distance:Math.round(runDist/10), level, newLocalRecord:newRecord, profileId:pilotId }}));`,
@@ -315,22 +351,78 @@ cut('  const bank=()=>(Array.isArray(window.SP_QUIZ_QUESTIONS)', '  function dra
 `);
 rep("    return { cat:src.cat||'CULTURE G', q:src.q, opts };", "    return { cat:src.cat, q:src.q, opts };");
 rep("    $('qzCat').textContent='📚 '+current.cat;", "    $('qzCat').innerHTML=SP_ICON('book')+' ';  $('qzCat').append(current.cat);");
-rep("    res.className='qz-res'; res.innerHTML=''; $('qzHint').classList.remove('hidden');", "    res.className='qz-res'; res.innerHTML=''; $('qzHint').classList.remove('hidden');\n    $('qzHint').innerHTML=t(SPP.isTouch()?'qzHintTouch':'qzHint'); $('qzAd').classList.toggle('hidden',!SPP.rewardedSupported()); $('qzAd').disabled=false;");
-rep("res.className='qz-res show good'; res.innerHTML='✔ BONNE RÉPONSE !<small>❤ +1 vie récupérée : la partie continue…</small>';", "res.className='qz-res show good'; res.innerHTML=t('qzGood'); $('qzAd').classList.add('hidden');");
-rep("res.className='qz-res show bad'; res.innerHTML='✖ MAUVAISE RÉPONSE<small></small>';", "res.className='qz-res show bad'; res.innerHTML=t('qzBad')+'<small></small>'; $('qzAd').classList.add('hidden');");
+rep("    res.className='qz-res'; res.innerHTML=''; $('qzHint').classList.remove('hidden');", "    res.className='qz-res'; res.innerHTML=''; $('qzHint').classList.remove('hidden');\n    $('qzHint').innerHTML=t(SPP.isTouch()?'qzHintTouch':'qzHint');");
+rep("res.className='qz-res show good'; res.innerHTML='✔ BONNE RÉPONSE !<small>❤ +1 vie récupérée : la partie continue…</small>';", "res.className='qz-res show good'; res.innerHTML=t('qzGood');");
+rep("res.className='qz-res show bad'; res.innerHTML='✖ MAUVAISE RÉPONSE<small></small>';", "res.className='qz-res show bad'; res.innerHTML=t('qzBad')+'<small></small>';");
 rep("res.querySelector('small').textContent='La bonne réponse était : '+current.opts[gi].t;", "res.querySelector('small').textContent=t('qzWas',{a:current.opts[gi].t});");
-rep("  return { open, closeNow, available:()=>bank().length>0, isOpen:()=>state==='quiz' };", `  // Vidéo récompensée à la place de la question : même seconde chance, une seule fois par partie
-  $('qzAd').addEventListener('click',async()=>{
-    if(answered||!current) return;
-    const btn=$('qzAd'); btn.disabled=true;
-    const ok=await SPP.rewarded('continue');
-    if(ok&&!answered&&current){ answered=true; [...list.children].forEach(b=>b.disabled=true); $('qzHint').classList.add('hidden'); btn.classList.add('hidden');
-      res.className='qz-res show good'; res.innerHTML=t('qzGood'); Sound.quizGood(); timer=setTimeout(()=>close(revive),900); }
-    else if(!ok){ btn.disabled=false; showBanner(t('qzAdFail')); }
-  });
-  return { open, closeNow, available:()=>bank().length>0, isOpen:()=>state==='quiz' };`);
+
 rep("flash={a:.3,c:'#39ff88'}; popup(P.x,P.y-60,'❤ +1 VIE','#39ff88',24);", "flash={a:.3,c:'#39ff88'}; popup(P.x,P.y-60,t('plusLife'),'#39ff88',24);");
 rep("showBanner('❤ VIE RÉCUPÉRÉE !');", "showBanner(t('lifeBack'));");
+
+
+// ---- Épisodes jour / crépuscule / nuit (objectif de distance, difficulté croissante) ----
+rep("let shake=0, flash={a:0,c:'#fff'};", `let shake=0, flash={a:0,c:'#fff'};
+const EP_PHASES=['epDay','epDusk','epNight'];
+const EP_TINT=[ {op:'screen',c:'rgba(110,170,255,.30)'}, {op:'soft-light',c:'rgba(255,120,40,.45)'}, {op:'multiply',c:'rgba(30,20,100,.55)'} ];
+const epLen=n=>900+300*(n-1);            // mètres à parcourir pour finir l'épisode n
+let episode=1, epStart=0, bestEpisode=parseInt(store.get('sp_best_ep','1'),10)||1;
+const epPhase=n=>t(EP_PHASES[(n-1)%3]);`);
+rep("  quizUsed=false; Quiz.closeNow(); updateLifeHud(1);", "  quizUsed=false; Quiz.closeNow(); Chance.closeNow(); updateLifeHud(1);\n  episode=1; epStart=0; $('epScreen').classList.add('hidden'); setTimeout(()=>{ if(state==='play') showBanner(t('epBanner',{n:episode,p:epPhase(episode)})); },400);");
+rep("  speed=CFG.baseSpeed*d.speedMul*(1+Math.min(rawProg/1400,1.2*d.speedRamp))*turboMult;", "  speed=CFG.baseSpeed*d.speedMul*(1+Math.min(rawProg/1400,1.2*d.speedRamp))*(1+0.07*(episode-1))*turboMult;");
+rep("  const dx=speed*dt; scroll+=dx; runDist+=dx; curScroll=speed;", "  const dx=speed*dt; scroll+=dx; runDist+=dx; curScroll=speed;\n  if(Tut.step<0 && runDist/10-epStart>=epLen(episode)){ episodeComplete(); return; }");
+rep("  if(flash.a>0){ ctx.globalAlpha=flash.a;", "  if(state!=='menu'){ const tt=EP_TINT[(episode-1)%3]; ctx.globalCompositeOperation=tt.op; ctx.fillStyle=tt.c; ctx.fillRect(0,0,W,H); ctx.globalCompositeOperation='source-over'; }\n  if(flash.a>0){ ctx.globalAlpha=flash.a;");
+rep("setText('speedHud','x'+(speed/CFG.baseSpeed).toFixed(1));", "setText('speedHud','x'+(speed/CFG.baseSpeed).toFixed(1));\n  const epDone=Math.max(0,Math.min(1,(runDist/10-epStart)/epLen(episode)));\n  if(hudCache.ep!==episode+':'+Math.round(epDone*50)){ hudCache.ep=episode+':'+Math.round(epDone*50); $('epHud').innerHTML=t('epHud',{n:episode,p:epPhase(episode),m:Math.round(runDist/10-epStart),l:epLen(episode)})+'<i><b style=\"width:'+(epDone*100).toFixed(0)+'%\"></b></i>'; }");
+rep("    else if(state==='paused') resume();", "    else if(state==='paused') resume();\n    else if(state==='episode') nextEpisode();");
+// Seconde chance : choix question / vidéo / abandon
+rep("if(!quizUsed&&Quiz.available()) Quiz.open(); else gameOver(); }", "if(!quizUsed&&(Quiz.available()||SPP.rewardedSupported())) Chance.open(); else gameOver(); }");
+rep("// Bonne réponse : le ballon repart, la zone devant lui est dégagée", `// Fin d'épisode : bonus, écran de résumé, puis épisode suivant après une pause naturelle (interstitiel)
+function episodeComplete(){
+  state='episode'; holding=false; hideTip();
+  const bonus=Math.round(100*episode*D().scoreMul); scoreF+=bonus; score=Math.floor(scoreF);
+  if(episode+1>bestEpisode){ bestEpisode=episode+1; store.set('sp_best_ep',String(bestEpisode)); }
+  $('epDoneKicker').textContent=t('epBanner',{n:episode,p:epPhase(episode)});
+  $('epDoneTitle').textContent=t('epDone');
+  $('epScore').textContent=score; $('epBonus').textContent='+'+bonus;
+  $('epNextTxt').textContent=t('epNextName',{n:episode+1,p:epPhase(episode+1)});
+  $('epHint').textContent=SPP.isTouch()?'':t('orSpace');
+  $('epScreen').classList.remove('hidden'); $('btnPause').classList.add('hidden');
+  Sound.stopMusic(); Sound.record(); flash={a:.3,c:'#ffc21a'};
+  for(let i=0;i<3;i++) setTimeout(()=>firework(rand(W*.3,W*.8),rand(H*.12,H*.4)),i*220);
+  SPP.message('level_completed');
+}
+let epBusy=false;
+function nextEpisode(){
+  if(state!=='episode'||epBusy) return; epBusy=true;
+  SPP.midgame().then(()=>{
+    epBusy=false; episode++; epStart=runDist/10;
+    $('epScreen').classList.add('hidden'); $('btnPause').classList.remove('hidden');
+    obstacles=obstacles.filter(o=>o.x>P.x+520); coins=coins.filter(c=>c.kind!=='red'||c.x>P.x+520);
+    P.invuln=Math.max(P.invuln,1.5); P.vy=-120;
+    state='play'; last=performance.now(); Sound.init(); Sound.startMusic();
+    showBanner(t('epBanner',{n:episode,p:epPhase(episode)})); Sound.level();
+    SPP.message('level_started');
+  });
+}
+const Chance=(()=>{
+  const el=$('chance');
+  function show(){ el.classList.remove('hidden','closing'); void el.offsetWidth; el.classList.add('open'); document.body.classList.add('modal-open'); }
+  function hide(){ el.classList.remove('open'); el.classList.add('hidden'); if(!document.querySelector('.modal.open')) document.body.classList.remove('modal-open'); }
+  function open(){
+    state='quiz'; quizUsed=true; holding=false; updateLifeHud(0); hideTip(); $('btnPause').classList.add('hidden');
+    $('chQuiz').classList.toggle('hidden',!Quiz.available()); $('chAd').classList.toggle('hidden',!SPP.rewardedSupported()); $('chAd').disabled=false;
+    show(); Sound.quizOpen();
+  }
+  $('chQuiz').addEventListener('click',()=>{ if(state!=='quiz') return; hide(); Quiz.open(); });
+  $('chGiveUp').addEventListener('click',()=>{ if(state!=='quiz') return; hide(); gameOver(); });
+  $('chAd').addEventListener('click',async()=>{
+    if(state!=='quiz') return; const b=$('chAd'); b.disabled=true;
+    const ok=await SPP.rewarded('continue');
+    if(ok&&state==='quiz'){ hide(); Sound.quizGood(); revive(); }
+    else { b.disabled=false; if(!ok) showBanner(t('qzAdFail')); }
+  });
+  return { open, closeNow:hide };
+})();
+// Bonne réponse : le ballon repart, la zone devant lui est dégagée`);
 
 // Textes en jeu
 rep("popup(c.x,c.y-20,'+'+Math.round(25*D().scoreMul)+' SMASH','#ff9d00',20);", "popup(c.x,c.y-20,'+'+Math.round(25*D().scoreMul)+' '+t('smash'),'#ff9d00',20);");
@@ -363,6 +455,7 @@ $('btnPlay').addEventListener('click',playPressed);
 let replaying=false;
 function replay(){ if(!canRestart||replaying) return; replaying=true; SPP.midgame().then(()=>{ replaying=false; startGame(); }); }
 $('btnReplay').addEventListener('click',replay);
+$('btnNextEp').addEventListener('click',nextEpisode);\n// Tests automatiques uniquement (adresse ?sptest)\nif(/[?&]sptest/.test(location.search)) window.SP_TEST={ endEpisode:()=>episodeComplete(), die:()=>die(), state:()=>state, episode:()=>episode };
 function playPressed(){ startGame(); }
 $('btnPause').addEventListener('click',()=>state==='play'?playerPause():resume());
 $('btnPause').innerHTML=SP_ICON('pause'); $('btnSettings').innerHTML=SP_ICON('gear'); Sound.refresh();
