@@ -22,7 +22,7 @@ fonts/                        ← polices Orbitron et Rajdhani embarquées (lice
 | Sauvegarde | `bridge.storage` uniquement (difficulté, records, son, astuces vues) |
 | Classements | Bridge SaaS : `best_beginner`, `best_intermediate` (principal), `best_pro` — score envoyé à chaque fin de partie |
 | Pub récompensée | emplacement `continue` : continuer après une défaite (une fois par partie) |
-| Interstitiels | emplacements `pause` et `malus`, uniquement aux pauses naturelles, jamais en pleine action |
+| Interstitiel de malus | emplacement `malus` : après une pièce rouge, à la prochaine pause ou fin de partie, jamais en pleine action, 3 min minimum entre deux |
 | Pause / son | événements `PAUSE_STATE_CHANGED` et `AUDIO_STATE_CHANGED` respectés |
 
 Hors Playgama (ouverture locale, Vercel), le Bridge fournit une plateforme de test :

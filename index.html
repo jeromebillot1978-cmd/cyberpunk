@@ -522,9 +522,9 @@ const PNAME = { shield:'BOUCLIER !', magnet:'AIMANT ₿ !', turbo:'TURBO !' };
 /* Pièces spéciales (les probabilités d'apparition sont dans chaque mode : DIFFICULTIES.*.specials)
    - bleue : bonus = +5 ₿ et 50 points bruts (×5 une pièce classique, sans combo)
    - rouge : malus = retire 15 % du score actuel (au moins 30 points bruts × multiplicateur du mode)
-   Le malus porte sur le SCORE et jamais sur le compteur ₿ : retirer des Bitcoins abaisserait
-   le plafond de plausibilité vérifié par firestore.rules (score ≤ 5 × (distance × 2 + bitcoins × 40) + 100)
-   et un record honnête pourrait être refusé par le classement mondial. */
+   Le malus porte sur le SCORE et jamais sur le compteur ₿.
+   Un malus réellement subi programme une pub interstitielle Playgama à la prochaine pause
+   naturelle (voir « PUBLICITÉS DE MALUS »), jamais pendant l'action. */
 const SPECIAL = {
   blue:{ btc:5, raw:50, color:'#1e90ff', light:'#7fd8ff' },
   red:{ pct:0.15, minRaw:30, color:'#ff2a4a', light:'#ff9db0' },
@@ -1575,7 +1575,7 @@ function startGame(){
   spawnAcc=-250; nextSpacing=450; powerAcc=0; nextPower=rand(...d.powerDist)*0.8; lastSafeY=P.y;
   combo=0; comboTimer=0; recordAnnounced=false; newRecord=false; fwCount=0;
   idleTime=0;
-  quizUsed=false; Quiz.closeNow(); updateLifeHud(1);
+  quizUsed=false; Quiz.closeNow(); updateLifeHud(1); MalusAds.reset();
   $('coinMsg').className=''; $('coinMsg').textContent=''; $('score').classList.remove('fx-blue','fx-red');   // pas de message résiduel
   runMinOrder=d.order; bestAtStart=bests[d.id];
   hintsThisRun.clear(); hideTip(); tutStop();
@@ -1611,10 +1611,11 @@ function gameOver(){
   if(PG.lbVisible()) PG.setScore('best_'+cid, score).then(ok=>{ if(ok&&state==='over') $('goOnline').textContent='🏆 Score envoyé au classement Playgama'; });
   $('over').classList.remove('hidden'); $('hud').classList.add('hidden'); $('btnPause').classList.add('hidden');
   runMinOrder=D().order; renderDiffUI();
-  canRestart=false; setTimeout(()=>canRestart=true,650);
+  canRestart=false; setTimeout(()=>{ if(!MalusAds.showing) canRestart=true; },650);
+  MalusAds.showIfPending();
 }
-function pause(silent){ if(state!=='play') return; state='paused'; holding=false; Sound.stopMusic(); if(!silent) $('pauseScreen').classList.remove('hidden'); }
-function resume(){ if(state!=='paused') return; state='play'; Sound.init(); Sound.startMusic(); $('pauseScreen').classList.add('hidden'); last=performance.now(); }
+function pause(silent){ if(state!=='play') return; state='paused'; holding=false; Sound.stopMusic(); if(!silent){ $('pauseScreen').classList.remove('hidden'); MalusAds.showIfPending(); } }
+function resume(){ if(state!=='paused'||MalusAds.showing) return; state='play'; Sound.init(); Sound.startMusic(); $('pauseScreen').classList.add('hidden'); last=performance.now(); }
 
 function showBanner(text,cls=''){
   const b=$('banner'); b.textContent=text; b.className=''; void b.offsetWidth; b.className='show '+cls;
@@ -1624,11 +1625,10 @@ function showBanner(text,cls=''){
    SECONDE CHANCE : QUESTION DE CULTURE GÉNÉRALE
    ---------------------------------------------------------
    Quand le joueur perd sa vie, une fois par partie, une
-   question (js/quiz-questions.js) s'affiche à la place du
-   Game Over. Bonne réponse : +1 vie, la partie reprend avec
-   2,5 s d'invulnérabilité. Mauvaise réponse : Game Over.
-   Si la banque de questions n'a pas pu se charger, le jeu
-   passe directement au Game Over (rien ne casse).
+   fenêtre propose : répondre à une question (js/quiz-questions.js),
+   regarder une pub récompensée Playgama, ou NON MERCI.
+   Bonne réponse ou pub vue en entier : +1 vie, la partie reprend
+   avec 2,5 s d'invulnérabilité. Sinon : Game Over normal.
    ========================================================= */
 // HUD : vies restantes + état de la seconde chance
 function updateLifeHud(lives){
@@ -1831,7 +1831,36 @@ function collectRed(c){
   for(let i=0;i<14;i++) emit({type:'spark',x:c.x,y:c.y,vx:rand(-320,320),vy:rand(-320,320),life:rand(.2,.45),size:2.4,color:'#ffd0d8',drag:3});
   shake=Math.max(shake,9); flash={a:.38,c:cfg.color}; Sound.penalty();
   coinFx('red',`🔴 -${loss} RÉCOMPENSES`);
+  if(loss>0) MalusAds.flag();
 }
+
+/* =========================================================
+   PUBLICITÉS DE MALUS (Playgama, emplacement « malus »)
+   ---------------------------------------------------------
+   Une pièce rouge qui retire des points programme une pub
+   interstitielle. Elle n'apparaît JAMAIS pendant l'action
+   (règle Playgama 2.1.3) : seulement à la prochaine pause
+   naturelle (pause demandée par le joueur, fin de partie).
+   Anti-abus : au plus une pub de malus toutes les 3 minutes,
+   et le SDK applique en plus sa propre fréquence.
+   ========================================================= */
+const MalusAds = (() => {
+  const COOLDOWN = 180000;
+  let pending=false, last=-Infinity, showing=false;
+  function flag(){ pending=true; }
+  function showIfPending(){
+    if(!pending || showing || state==='play' || state==='dying') return false;
+    if(performance.now()-last < COOLDOWN){ pending=false; return false; }
+    pending=false; showing=true; last=performance.now();
+    const restartWas=canRestart; canRestart=false;
+    Sound.stopMusic(); Sound.setAdAudio(false);
+    PG.interstitial('malus').then(()=>{
+      showing=false; Sound.setAdAudio(true); canRestart=restartWas||state==='over';
+    });
+    return true;
+  }
+  return { flag, showIfPending, reset(){ pending=false; }, get pending(){ return pending; }, get showing(){ return showing; } };
+})();
 
 function updatePlay(dt){
   const d=D();
