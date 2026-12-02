@@ -8,8 +8,5 @@
   },
   "dependencies": {
     "firebase-admin": "^13.10.0"
-  },
-  "scripts": {
-    "build:playgama": "node scripts/build-playgama.mjs"
   }
 }
