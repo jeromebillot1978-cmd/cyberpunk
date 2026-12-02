@@ -358,7 +358,7 @@ button.pilot small{font-family:var(--fh);font-size:10px;letter-spacing:1px;color
       <div class="coinrow">₿ <span id="coins">0</span> <span id="combo"></span></div>
       <!-- Message des pièces bleues (bonus) / rouges (malus) -->
       <div id="coinMsg" role="status" aria-live="polite"></div>
-      <!-- Vie restante + seconde chance du quiz (une fois par partie) -->
+      <!-- Vie restante + seconde chance (proposée à chaque défaite) -->
       <div id="lifeHud">❤ VIE ×1 · <span id="quizHud">🧠 2ᵉ CHANCE</span></div>
       <div id="powers">
         <div class="pw" id="pw-shield" style="color:#00e5ff">🛡 BOUCLIER <div class="bar"><i></i></div></div>
@@ -400,7 +400,7 @@ button.pilot small{font-family:var(--fh);font-size:10px;letter-spacing:1px;color
         <span style="color:#4fc3ff">🔵 Bonus +5 ₿</span>
         <span style="color:#ff2a4a">🔴 Malus −15 %</span>
       </div>
-      <div class="small">Évite drones, câbles haute tension, hologrammes et hover-cars. Ramasse les Bitcoins, fuis les pièces rouges ! Perdu ? Une question de culture générale ou une courte pub peut te sauver (1 fois par partie).</div>
+      <div class="small">Évite drones, câbles haute tension, hologrammes et hover-cars. Ramasse les Bitcoins, fuis les pièces rouges ! Perdu ? Une question de culture générale ou une courte pub peut te sauver, à chaque fois.</div>
     </div>
   </div>
 
@@ -470,7 +470,7 @@ button.pilot small{font-family:var(--fh);font-size:10px;letter-spacing:1px;color
       </div>
       <!-- 1. Choix : question, pub récompensée ou fin de partie -->
       <div id="qzChoice">
-        <div class="qz-meta"><span class="qz-cat">❤ +1 VIE</span><span class="qz-once">1 SEULE FOIS PAR PARTIE</span></div>
+        <div class="qz-meta"><span class="qz-cat">❤ +1 VIE</span><span class="qz-once">À CHAQUE DÉFAITE</span></div>
         <div class="qz-choices">
           <button type="button" class="qz-choice" id="qzPickQuiz"><kbd>1</kbd><span><b>🧠 RÉPONDRE À UNE QUESTION</b><small>Bonne réponse = la partie continue</small></span></button>
           <button type="button" class="qz-choice ad" id="qzPickAd"><kbd>2</kbd><span><b>🎬 REGARDER UNE PUB</b><small>Vidéo jusqu'au bout = la partie continue</small></span></button>
@@ -480,7 +480,7 @@ button.pilot small{font-family:var(--fh);font-size:10px;letter-spacing:1px;color
       </div>
       <!-- 2. Question de culture générale -->
       <div id="qzAsk" class="hidden">
-        <div class="qz-meta"><span class="qz-cat" id="qzCat"></span><span class="qz-once">1 SEULE FOIS PAR PARTIE</span></div>
+        <div class="qz-meta"><span class="qz-cat" id="qzCat"></span><span class="qz-once">À CHAQUE DÉFAITE</span></div>
         <div class="qz-q" id="qzQuestion"></div>
         <div class="qz-list" id="qzList"></div>
         <div class="qz-res" id="qzResult" role="status" aria-live="assertive"></div>
@@ -1624,7 +1624,7 @@ function showBanner(text,cls=''){
 /* =========================================================
    SECONDE CHANCE : QUESTION DE CULTURE GÉNÉRALE
    ---------------------------------------------------------
-   Quand le joueur perd sa vie, une fois par partie, une
+   À chaque fois que le joueur perd sa vie, une
    fenêtre propose : répondre à une question (js/quiz-questions.js),
    regarder une pub récompensée Playgama, ou NON MERCI.
    Bonne réponse ou pub vue en entier : +1 vie, la partie reprend
@@ -1633,8 +1633,8 @@ function showBanner(text,cls=''){
 // HUD : vies restantes + état de la seconde chance
 function updateLifeHud(lives){
   $('lifeHud').firstChild.nodeValue=`❤ VIE ×${lives} · `;
-  $('quizHud').className=quizUsed?'used':'';
-  $('quizHud').title=quizUsed?'Seconde chance déjà utilisée':'Une question ou une pub pour récupérer une vie (1 fois par partie)';
+  $('quizHud').className='';
+  $('quizHud').title='Une question ou une pub pour récupérer une vie, à chaque défaite';
 }
 const Quiz=(()=>{
   const el=$('quiz'), list=$('qzList'), res=$('qzResult');
@@ -1960,8 +1960,8 @@ function updateDying(dt){
   updateWorld(dt,dx);
   P.vy+=CFG.gravity*D().gravityMul*dt; P.y+=P.vy*dt; P.rot+=3.2*dt;
   if(Math.random()<.8) emit({x:P.x+rand(-15,15),y:P.y+rand(-20,20),vx:rand(-60,60),vy:rand(-120,-40),life:rand(.4,.8),size:rand(8,16),color:pick(['#ff6a00','#ff2fd0','#ffb300']),drag:1});
-  // Première vie perdue : question de culture générale avant le Game Over (une fois par partie)
-  dyingTimer-=dt; if(dyingTimer<=0||P.y>H+150){ if(!quizUsed&&Quiz.available()) Quiz.open(); else gameOver(); }
+  // Vie perdue : choix question / pub / fin de partie, proposé à chaque défaite
+  dyingTimer-=dt; if(dyingTimer<=0||P.y>H+150){ if(Quiz.available()) Quiz.open(); else gameOver(); }
 }
 
 let last=performance.now();

@@ -21,7 +21,7 @@ fonts/                        ← polices Orbitron et Rajdhani embarquées (lice
 | Initialisation | `bridge.initialize()` avant le jeu, progression de chargement, puis `game_ready` |
 | Sauvegarde | `bridge.storage` uniquement (difficulté, records, son, astuces vues) |
 | Classements | Bridge SaaS : `best_beginner`, `best_intermediate` (principal), `best_pro` — score envoyé à chaque fin de partie |
-| Pub récompensée | emplacement `continue` : continuer après une défaite (une fois par partie) |
+| Pub récompensée | emplacement `continue` : continuer après une défaite (proposé à chaque défaite) |
 | Interstitiel de malus | emplacement `malus` : après une pièce rouge, à la prochaine pause ou fin de partie, jamais en pleine action, 3 min minimum entre deux |
 | Pause / son | événements `PAUSE_STATE_CHANGED` et `AUDIO_STATE_CHANGED` respectés |
 
