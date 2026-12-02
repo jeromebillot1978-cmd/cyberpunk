@@ -2,11 +2,8 @@
   "name": "sun-pilot-neon-skies",
   "private": true,
   "type": "module",
-  "description": "Sun Pilot · Neon Skies — jeu statique + fonction serveur ORION (Canal des Pilotes)",
+  "description": "Sun Pilot · Neon Skies — jeu d'arcade HTML5 statique (Playgama)",
   "engines": {
     "node": "22.x"
-  },
-  "dependencies": {
-    "firebase-admin": "^13.10.0"
   }
 }

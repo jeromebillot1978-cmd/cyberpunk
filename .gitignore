@@ -2,3 +2,7 @@ node_modules/
 .firebase/
 *.log
 .vercel
+
+# Archive Playgama générée localement
+dist-playgama/
+sun-pilot-playgama.zip

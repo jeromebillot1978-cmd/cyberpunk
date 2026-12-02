@@ -1,6 +1,8 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" class="pg-boot">
 <head>
+<!-- Playgama Bridge SDK : premier script de la page (voir js/playgama.js) -->
+<script src="https://bridge.playgama.com/v2/stable/playgama-bridge.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#05010c">
@@ -40,13 +42,11 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"VideoGame","name":"Sun Pilot · Neon Skies","url":"https://cyberpunk.jercat.fr/","image":"https://cyberpunk.jercat.fr/og-image.jpg","description":"Pilote ta montgolfière-soleil dans une ville cyberpunk néon : évite drones, câbles et hologrammes, ramasse des Bitcoins et grimpe au classement mondial. 3 modes : Débutant, Intermédiaire, Pro.","inLanguage":"fr","genre":["Arcade","Cyberpunk"],"gamePlatform":["Web","Mobile","Desktop"],"applicationCategory":"Game","operatingSystem":"Navigateur web","playMode":"SinglePlayer","author":{"@type":"Person","name":"Jercat"},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}
 </script>
-<!-- Vercel Web Analytics : visiteurs et pages vues (anonyme, sans cookie) -->
-<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
-<script defer src="/_vercel/insights/script.js"></script>
-<!-- Polices (facultatives : le jeu fonctionne hors-ligne avec les polices système) -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+<!-- Polices embarquées (aucune ressource externe) -->
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
+/* Rien n'est affiché avant l'initialisation du SDK Playgama */
+html.pg-boot body{visibility:hidden}
 /* =========================================================
    STYLES — interface cyberpunk (HUD, menus, bannières)
    ========================================================= */
@@ -165,7 +165,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 body.diff-pro #fx{background:repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 50%,rgba(90,0,20,.7) 100%)}
 body.diff-beginner #fx{background:repeating-linear-gradient(0deg,rgba(255,255,255,.02) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 62%,rgba(0,0,0,.45) 100%)}
 /* =========================================================
-   CLASSEMENT MONDIAL (fenêtre modale cyberpunk)
+   FENÊTRES MODALES (style néon partagé)
    ========================================================= */
 .btn2{margin-top:10px;font-family:var(--fh);font-weight:900;font-size:14px;letter-spacing:2px;color:#fff;cursor:pointer;
   padding:11px 22px;border-radius:6px;background:rgba(0,240,255,.08);border:1px solid var(--cyan);
@@ -222,50 +222,18 @@ body.diff-beginner #fx{background:repeating-linear-gradient(0deg,rgba(255,255,25
 .lb-row.r1 .lb-score{color:#ffe27a;text-shadow:0 0 10px #ffb800}
 .lb-row.r2 .lb-score{color:#e8eeff;text-shadow:0 0 10px #9fb6ff}
 .lb-row.r3 .lb-score{color:#ffc08a;text-shadow:0 0 10px #ff7a1a}
-.lb-row.me{outline:2px solid var(--cyan);outline-offset:-1px}
 .lb-row.skel{height:52px;border-color:rgba(255,255,255,.06);background:linear-gradient(90deg,rgba(255,255,255,.03),rgba(255,255,255,.09),rgba(255,255,255,.03)) 0/200% 100%;animation:skel 1.1s linear infinite}
 @keyframes skel{to{background-position:-200% 0}}
 .lb-empty{padding:26px 10px;text-align:center;color:#cfc3f0;font-size:16px;line-height:1.4}
-.lb-me{margin-top:8px;padding:10px 12px;border-radius:7px;font-family:var(--fh);font-size:12px;letter-spacing:1px;line-height:1.5;
-  border:1px dashed rgba(255,47,208,.6);background:rgba(255,47,208,.07);color:#f3e9ff}
-.lb-me b{color:var(--cyan);text-shadow:0 0 8px var(--cyan);font-size:15px}
 .lb-msg{min-height:16px;margin-top:6px;font-size:13px;color:#a99ad0;text-align:center}
-.lb-pilot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}
 .linkbtn{cursor:pointer;padding:7px 11px;border-radius:6px;font-family:var(--fh);font-size:11px;font-weight:900;letter-spacing:1px;color:var(--cyan);
   background:rgba(0,240,255,.08);border:1px solid rgba(0,240,255,.6);box-shadow:0 0 10px rgba(0,240,255,.3)}
-/* ---------- Identité du pilote ---------- */
-.pilot{display:inline-flex;align-items:center;gap:6px;font-family:var(--fh);font-weight:900;letter-spacing:1px;color:#fff;
-  text-shadow:0 0 8px var(--cyan),0 0 18px rgba(0,240,255,.6)}
-.pilot.menu{margin-top:10px;font-size:15px;padding:6px 14px;border-radius:999px;border:1px solid rgba(0,240,255,.55);background:rgba(0,240,255,.07)}
-.pilot.hud{font-size:12px;margin-bottom:4px;color:#e9fdff}
-.pilot.go{margin-top:8px;font-size:14px}
-.idm-win{max-width:440px;text-align:left}
-.idm.mandatory .modal-win{border-color:var(--pink);box-shadow:0 0 26px rgba(255,47,208,.5),0 0 60px rgba(0,240,255,.3),inset 0 0 40px rgba(138,60,255,.18)}
-.idm-text{margin-top:10px;font-size:16px;line-height:1.35;color:#e6dcff}
-.idm-label{display:block;margin-top:16px;font-family:var(--fh);font-size:11px;letter-spacing:3px;color:var(--cyan)}
-.idm-field{display:flex;align-items:center;gap:10px;margin-top:6px;padding:4px 12px;border-radius:8px;border:1px solid rgba(0,240,255,.6);
-  background:rgba(0,0,0,.5);box-shadow:inset 0 0 14px rgba(0,240,255,.15)}
-.idm-field:focus-within{border-color:var(--pink);box-shadow:0 0 16px rgba(255,47,208,.55),inset 0 0 14px rgba(255,47,208,.15)}
-.idm-field input{flex:1;min-width:0;padding:11px 0;border:none;outline:none;background:transparent;color:#fff;
-  font-family:var(--fh);font-weight:900;font-size:19px;letter-spacing:2px;user-select:text;-webkit-user-select:text}
-.idm-field span{font-size:18px}
-#idmCount{font-family:var(--fh);font-size:11px;color:#a99ad0}
-.idm-rules{list-style:none;margin:10px 0 0;padding:0;font-size:14px;color:#a99ad0;line-height:1.5}
-.idm-rules li::before{content:"○ ";color:#7a6aa8}
-.idm-rules li.ok{color:#c9ffe0}
-.idm-rules li.ok::before{content:"✔ ";color:#39ff88}
-.idm-status{min-height:22px;margin-top:10px;font-weight:700;font-size:16px;color:#e6dcff}
-.idm-status.ok{color:#39ff88;text-shadow:0 0 8px rgba(57,255,136,.7)}
-.idm-status.err{color:#ff5a7a;text-shadow:0 0 8px rgba(255,42,74,.6)}
-.idm-win .btn{width:100%;margin-top:12px}
 .btn:disabled{opacity:.45;cursor:not-allowed;transform:none;filter:grayscale(.4);box-shadow:none}
 button.pilot{cursor:pointer;font-size:inherit}
 .hudrec{font-family:var(--fh);font-size:11px;letter-spacing:2px;color:#d9c8ff;margin-bottom:6px}
 .hudrec b{color:var(--gold);text-shadow:0 0 8px var(--gold)}
 .needpseudo{margin-top:10px;font-family:var(--fh);font-size:12px;letter-spacing:1px;color:#ffd400;text-shadow:0 0 8px rgba(255,212,0,.7);animation:pulse .9s infinite alternate}
 button.pilot small{font-family:var(--fh);font-size:10px;letter-spacing:1px;color:var(--pink);text-shadow:0 0 6px var(--pink);margin-left:4px}
-.lb-name em.here{background:var(--pink);color:#fff}
-.lb-row.here{outline:1px dashed rgba(255,47,208,.7);outline-offset:-1px}
 /* ---------- Choix du pilote (appareil partagé) ---------- */
 .pl-win{max-width:460px}
 .pl-hint{margin-top:8px;font-size:15px;line-height:1.35;color:#e6dcff}
@@ -285,67 +253,6 @@ button.pilot small{font-family:var(--fh);font-size:10px;letter-spacing:1px;color
 .pl-win .btn2:disabled{opacity:.45;cursor:not-allowed}
 @media (max-width:430px){ .lb-tab{font-size:10px;letter-spacing:0;padding:9px 2px} .modal-win{padding:14px 12px 12px} .lb-row{grid-template-columns:38px 1fr auto;padding:8px} }
 @media (max-height:560px){ .modal-win{padding:12px} .lb-tabs{margin-top:8px} .lb-row{padding:6px 10px} }
-/* ---------- Canal des Pilotes (js/chat.js) ---------- */
-.chat-win{max-width:560px;height:min(760px,100%)}
-.chat-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 2px 6px}
-.chat-bar .lb-live{margin:0}
-.chat-online{display:inline-flex;align-items:center;gap:7px;cursor:pointer;padding:5px 10px;border-radius:999px;font-family:var(--fh);font-size:10px;font-weight:700;letter-spacing:1px;
-  color:#39ff88;background:rgba(57,255,136,.08);border:1px solid rgba(57,255,136,.45)}
-.chat-online i{width:7px;height:7px;border-radius:50%;background:#39ff88;box-shadow:0 0 8px #39ff88;animation:pulse .9s infinite alternate}
-.chat-online-list{display:flex;flex-wrap:wrap;gap:6px;margin:0 2px 8px;padding:8px;border-radius:7px;background:rgba(57,255,136,.05);border:1px dashed rgba(57,255,136,.35);font-size:13px;max-height:90px;overflow-y:auto}
-.chat-online-list span{padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.05);color:hsl(var(--h,190) 100% 75%)}
-.chat-feed{position:relative;flex:1;min-height:160px;overflow-y:auto;padding:4px 2px;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;
-  border-radius:8px;background:linear-gradient(180deg,rgba(0,240,255,.04),rgba(138,60,255,.04));scrollbar-width:thin;scrollbar-color:rgba(0,240,255,.5) transparent}
-.chat-list{list-style:none;margin:0;padding:0 4px;display:flex;flex-direction:column;gap:6px}
-.chat-older{display:block;margin:6px auto 10px}
-.chat-day{align-self:center;margin:8px 0 2px;font-family:var(--fh);font-size:9px;letter-spacing:3px;color:#7d6fa8}
-.chat-empty{padding:30px 10px;text-align:center;color:#a99ad0;font-size:15px}
-.chat-msg{position:relative;padding:7px 10px 6px;border-radius:9px;background:rgba(255,255,255,.045);border:1px solid rgba(0,240,255,.16);animation:rowIn .3s both;
-  user-select:text;-webkit-user-select:text;max-width:92%}
-.chat-msg.mine{align-self:flex-end;border-color:rgba(255,47,208,.45);background:linear-gradient(160deg,rgba(255,47,208,.12),rgba(138,60,255,.08))}
-.chat-msg.pending{opacity:.6}
-.chat-msg.orion{border-color:rgba(138,60,255,.85);background:linear-gradient(160deg,rgba(138,60,255,.22),rgba(0,240,255,.07));box-shadow:0 0 14px rgba(138,60,255,.35)}
-.msg-head{display:flex;align-items:baseline;gap:8px}
-.msg-name{font-family:var(--fh);font-size:12px;font-weight:900;letter-spacing:1px;color:hsl(var(--h,190) 100% 72%);text-shadow:0 0 8px hsl(var(--h,190) 100% 50% / .7);
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.chat-msg.orion .msg-name{color:#d3b8ff;text-shadow:0 0 10px var(--violet)}
-.msg-name em{font-style:normal;font-size:8px;margin-left:6px;padding:1px 5px;border-radius:3px;background:var(--violet);color:#fff;vertical-align:2px;text-shadow:none}
-.msg-name em.me{background:var(--pink)}
-.msg-head time,.chat-sys time{margin-left:auto;flex:none;font-size:11px;color:#7d6fa8}
-.msg-text{display:block;margin-top:2px;font-size:16px;line-height:1.3;color:#f1ebff;overflow-wrap:anywhere;white-space:pre-wrap}
-.msg-text mark{background:rgba(0,240,255,.18);color:var(--cyan);border-radius:3px;padding:0 2px}
-.msg-actions{display:flex;gap:4px;justify-content:flex-end;margin-top:3px;opacity:.55;transition:opacity .15s}
-.chat-msg:hover .msg-actions,.chat-msg:focus-within .msg-actions{opacity:1}
-@media (hover:none){.msg-actions{opacity:.8}}
-.mini{min-width:30px;height:26px;padding:0 7px;border-radius:5px;cursor:pointer;font-size:12px;color:#fff;background:rgba(255,255,255,.06);border:1px solid rgba(0,240,255,.3)}
-.mini:hover{background:rgba(0,240,255,.15)}
-.mini.danger{border-color:rgba(255,42,74,.7);background:rgba(255,42,74,.18)}
-.mini.ok{border-color:#39ff88}
-.msg-flag{font-size:11px;color:#ff9db0}
-.msg-report{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:6px;padding-top:6px;border-top:1px dashed rgba(255,42,74,.4);font-size:12px;color:#ffc3cf}
-.msg-edit{display:flex;gap:5px;margin-top:4px}
-.msg-edit input{flex:1;min-width:0}
-.chat-sys{align-self:center;display:flex;gap:10px;align-items:baseline;max-width:96%;padding:4px 12px;border-radius:999px;font-size:13px;color:#cdbdff;
-  background:rgba(138,60,255,.1);border:1px solid rgba(138,60,255,.3);text-align:center;animation:rowIn .3s both}
-.chat-sys.record{color:#fff6c2;border-color:rgba(255,194,26,.6);background:rgba(255,194,26,.1);text-shadow:0 0 8px rgba(255,194,26,.6)}
-.chat-sys.welcome{color:#bff8ff;border-color:rgba(0,240,255,.5);background:rgba(0,240,255,.08)}
-.chat-sys.leave{opacity:.7}
-.chat-new{position:absolute;left:50%;bottom:118px;transform:translateX(-50%);z-index:2;padding:6px 14px;border-radius:999px;cursor:pointer;font-family:var(--fh);font-size:10px;font-weight:900;letter-spacing:1px;
-  color:#05010c;background:var(--cyan);border:none;box-shadow:0 0 14px var(--cyan)}
-.chat-form{display:flex;gap:8px;margin-top:10px}
-.chat-form input,.msg-edit input{font-family:var(--fb);font-size:16px;color:#fff;padding:11px 12px;border-radius:8px;outline:none;user-select:text;-webkit-user-select:text;touch-action:manipulation;
-  background:rgba(0,0,0,.45);border:1px solid rgba(0,240,255,.55);box-shadow:inset 0 0 12px rgba(0,240,255,.12)}
-.chat-form input{flex:1;min-width:0}
-.chat-form input:focus,.msg-edit input:focus{border-color:var(--pink);box-shadow:0 0 12px rgba(255,47,208,.45)}
-.chat-form input:disabled{opacity:.55}
-.chat-send{flex:none;width:52px;border-radius:8px;cursor:pointer;font-size:20px;color:#fff;border:1px solid var(--pink);
-  background:linear-gradient(135deg,rgba(255,47,208,.5),rgba(138,60,255,.5));box-shadow:0 0 14px rgba(255,47,208,.5)}
-.chat-send:disabled{opacity:.45;cursor:not-allowed}
-.chat-foot{display:flex;justify-content:space-between;gap:10px;margin-top:5px;min-height:17px;font-size:13px}
-.chat-status{color:#a99ad0}.chat-status.err{color:#ff8fa3}.chat-status.ok{color:#39ff88}
-.chat-count{flex:none;font-family:var(--fh);font-size:10px;color:#7d6fa8}.chat-count.warn{color:var(--orange)}
-@media (max-width:430px){ .chat-win{height:100%} .msg-text{font-size:15px} .chat-msg{max-width:100%} }
-@media (max-height:560px){ .chat-bar{margin:6px 2px 4px} .chat-form{margin-top:6px} .chat-new{bottom:96px} }
 /* =========================================================
    PIÈCES BONUS / MALUS (HUD)
    ========================================================= */
@@ -403,6 +310,22 @@ button.pilot small{font-family:var(--fh);font-size:10px;letter-spacing:1px;color
 .qz-res.good{color:#c9ffe0;background:rgba(57,255,136,.1);border:1px solid rgba(57,255,136,.6);text-shadow:0 0 10px #39ff88}
 .qz-res.bad{color:#ffd0d8;background:rgba(255,42,74,.1);border:1px solid rgba(255,42,74,.6);text-shadow:0 0 10px #ff2a4a}
 .qz-hint{margin-top:10px;text-align:center;font-size:13px;color:#a99ad0}
+/* Choix de la seconde chance (question / pub récompensée / non merci) */
+.qz-choices{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.qz-choice{display:flex;align-items:center;gap:12px;min-height:64px;padding:12px 14px;border-radius:10px;cursor:pointer;text-align:left;
+  color:#fff;font-family:var(--fb);background:rgba(0,240,255,.08);border:1px solid rgba(0,240,255,.6);box-shadow:0 0 12px rgba(0,240,255,.25);
+  transition:transform .15s,background .15s,border-color .15s}
+.qz-choice.ad{background:rgba(255,47,208,.1);border-color:rgba(255,47,208,.7);box-shadow:0 0 12px rgba(255,47,208,.3)}
+.qz-choice:hover:not(:disabled){transform:translateY(-2px);background:rgba(255,47,208,.16);border-color:var(--pink)}
+.qz-choice:active:not(:disabled){transform:scale(.98)}
+.qz-choice:disabled{opacity:.45;cursor:default}
+.qz-choice b{display:block;font-family:var(--fh);font-size:clamp(13px,3.6vw,15px);letter-spacing:1px}
+.qz-choice small{display:block;margin-top:3px;font-size:14px;color:#cfc4ee}
+.qz-choice kbd,.qz-skip kbd{flex:none;width:26px;height:26px;display:inline-grid;place-items:center;border-radius:5px;font-family:var(--fh);font-size:12px;font-weight:900;
+  color:var(--cyan);border:1px solid rgba(0,240,255,.6);background:rgba(0,0,0,.3)}
+.qz-skip{align-self:center;display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:2px;padding:8px 18px;border-radius:999px;cursor:pointer;
+  font-family:var(--fh);font-size:12px;letter-spacing:2px;color:#cfc4ee;background:transparent;border:1px solid rgba(169,154,208,.45)}
+.qz-skip:hover{color:#fff;border-color:#fff}
 @media (max-width:430px){ .qz-list{grid-template-columns:1fr} .qz-opt{min-height:48px;font-size:16px} }
 @media (max-height:560px){ .qz-q{padding:10px;font-size:17px} .qz-list{grid-template-columns:1fr 1fr} .qz-opt{min-height:42px;padding:6px 10px} }
 
@@ -415,7 +338,7 @@ button.pilot small{font-family:var(--fh);font-size:10px;letter-spacing:1px;color
   .legend,.small,#menu .help{display:none}
   .help{margin-top:8px}
   .ddesc{min-height:0;font-size:13px}
-  /* Boutons secondaires côte à côte (classement, canal, joueur suivant) */
+  /* Boutons secondaires côte à côte (classement, joueur suivant) */
   .btnrow{display:grid;grid-template-columns:1fr 1fr;gap:0 8px;justify-items:stretch}
   .btnrow .btn{grid-column:1/-1;justify-self:center}
   .btnrow .btn2{font-size:11px;letter-spacing:1px;padding-left:8px;padding-right:8px;white-space:nowrap}
@@ -430,8 +353,6 @@ button.pilot small{font-family:var(--fh);font-size:10px;letter-spacing:1px;color
   <!-- HUD en jeu -->
   <div id="hud" class="hidden">
     <div>
-      <div class="pilot hud js-pilot hidden">👤 <span class="js-pseudo"></span></div>
-      <div class="hudrec js-pilot hidden">🏆 RECORD <b id="hudRecord">0</b></div>
       <div class="lbl">SCORE</div>
       <div id="score">0</div>
       <div class="coinrow">₿ <span id="coins">0</span> <span id="combo"></span></div>
@@ -466,14 +387,11 @@ button.pilot small{font-family:var(--fh);font-size:10px;letter-spacing:1px;color
     <div class="panel">
       <div class="title">SUN PILOT</div>
       <div class="sub">NEON SKIES ₿</div>
-      <button type="button" class="pilot menu js-pilot hidden" id="btnPilots" title="Changer de joueur">👤 <span class="js-pseudo"></span> <small>👥 CHANGER</small></button>
       <div class="diffs" id="diffMenu"></div>
       <div class="ddesc" id="diffDescMenu"></div>
       <div class="best">RECORD <span id="bestMenuLabel"></span> : <b id="bestMenu">0</b></div>
-      <div class="btnrow"><button class="btn" id="btnPlay" disabled>⏳ CONNEXION…</button>
-      <button class="btn2" id="btnLeaderboard">🏆 CLASSEMENT</button>
-      <button class="btn2" id="btnChat">💬 CANAL DES PILOTES</button></div>
-      <div class="needpseudo hidden" id="needPseudo" role="status">⚠ Choisissez un pseudo pour commencer.</div>
+      <div class="btnrow"><button class="btn" id="btnPlay">▶ JOUER</button>
+      <button class="btn2 hidden" id="btnLeaderboard">🏆 CLASSEMENT</button></div>
       <div class="help">Maintiens <kbd>CLIC</kbd> <kbd>ESPACE</kbd> ou le doigt sur l'écran pour monter.<br>Relâche pour redescendre.</div>
       <div class="legend">
         <span style="color:#00e5ff">🛡 Bouclier</span>
@@ -482,7 +400,7 @@ button.pilot small{font-family:var(--fh);font-size:10px;letter-spacing:1px;color
         <span style="color:#4fc3ff">🔵 Bonus +5 ₿</span>
         <span style="color:#ff2a4a">🔴 Malus −15 %</span>
       </div>
-      <div class="small">Évite drones, câbles haute tension, hologrammes et hover-cars. Ramasse les Bitcoins, fuis les pièces rouges ! Perdu ? Une question de culture générale peut te sauver (1 fois par partie).</div>
+      <div class="small">Évite drones, câbles haute tension, hologrammes et hover-cars. Ramasse les Bitcoins, fuis les pièces rouges ! Perdu ? Une question de culture générale ou une courte pub peut te sauver (1 fois par partie).</div>
     </div>
   </div>
 
@@ -503,10 +421,6 @@ button.pilot small{font-family:var(--fh);font-size:10px;letter-spacing:1px;color
       <div class="diffs" id="diffSettings"></div>
       <div class="ddesc" id="diffDescSettings"></div>
       <ul class="dfeat" id="diffFeatures"></ul>
-      <div class="sub" style="margin-top:16px">PILOTE</div>
-      <div class="pilot menu js-pilot hidden">👤 <span class="js-pseudo"></span></div>
-      <div class="btnrow"><button class="btn2" id="btnEditPseudo">✏ MODIFIER MON PSEUDO</button>
-      <button class="btn2" id="btnManagePilots">👥 GÉRER LES JOUEURS</button></div>
       <div class="note">Le changement s'applique immédiatement, sans redémarrer.<br>Une partie est comptée dans le mode le plus facile utilisé.</div>
       <button class="btn" id="btnCloseSettings">✔ FERMER</button>
     </div>
@@ -518,7 +432,6 @@ button.pilot small{font-family:var(--fh);font-size:10px;letter-spacing:1px;color
   <div id="over" class="screen hidden">
     <div class="panel">
       <div class="go-title">GAME OVER</div>
-      <div class="pilot go js-pilot hidden">👤 <span class="js-pseudo"></span></div>
       <div class="gomode" id="goMode"></div>
       <div id="recordBadge" class="hidden">🏆 NOUVEAU RECORD !</div>
       <div class="stats">
@@ -529,27 +442,21 @@ button.pilot small{font-family:var(--fh);font-size:10px;letter-spacing:1px;color
       </div>
       <div class="goonline" id="goOnline"></div>
       <div class="btnrow"><button class="btn" id="btnReplay">↻ REJOUER</button>
-      <button class="btn2" id="btnNextPilot">👥 JOUEUR SUIVANT</button>
-      <button class="btn2" id="btnLeaderboard2">🏆 CLASSEMENT</button>
-      <button class="btn2" id="btnChat2">💬 CANAL DES PILOTES</button></div>
+      <button class="btn2 hidden" id="btnLeaderboard2">🏆 CLASSEMENT</button></div>
       <div class="small">ou appuie sur Espace</div>
     </div>
   </div>
 
-  <!-- Classement mondial (piloté par js/leaderboard.js) -->
+  <!-- Classement Playgama (un classement par difficulté) -->
   <div id="lb" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="lbTitle">
     <div class="modal-backdrop" data-close></div>
     <div class="modal-win">
       <div class="modal-head">
-        <div><div class="modal-kicker">CLASSEMENT MONDIAL</div><div class="modal-title" id="lbTitle">🏆 TOP 10</div></div>
+        <div><div class="modal-kicker">CLASSEMENT PLAYGAMA</div><div class="modal-title" id="lbTitle">🏆 TOP 10</div></div>
         <button class="modal-x" data-close aria-label="Fermer">✕</button>
       </div>
       <div class="lb-tabs" id="lbTabs" role="tablist"></div>
-      <div class="lb-live" id="lbLive"><span class="dot"></span><span id="lbLiveTxt">CONNEXION…</span></div>
       <ol class="lb-list" id="lbList"></ol>
-      <div class="lb-me" id="lbMe"></div>
-      <div class="lb-pilot"><div class="pilot hud js-pilot hidden">👤 <span class="js-pseudo"></span></div>
-        <button type="button" class="linkbtn" id="lbEditPseudo">✏ MODIFIER</button></div>
       <div class="lb-msg" id="lbMsg"></div>
     </div>
   </div>
@@ -559,85 +466,36 @@ button.pilot small{font-family:var(--fh);font-size:10px;letter-spacing:1px;color
     <div class="modal-backdrop"></div>
     <div class="modal-win qz-win">
       <div class="modal-head">
-        <div><div class="modal-kicker">⚠ BALLON TOUCHÉ · SECONDE CHANCE</div><div class="modal-title" id="qzTitle">🧠 RÉPONDS POUR REPARTIR</div></div>
+        <div><div class="modal-kicker">⚠ BALLON TOUCHÉ · SECONDE CHANCE</div><div class="modal-title" id="qzTitle">🎈 CONTINUER LA PARTIE ?</div></div>
       </div>
-      <div class="qz-meta"><span class="qz-cat" id="qzCat"></span><span class="qz-once">1 SEULE FOIS PAR PARTIE</span></div>
-      <div class="qz-q" id="qzQuestion"></div>
-      <div class="qz-list" id="qzList"></div>
-      <div class="qz-res" id="qzResult" role="status" aria-live="assertive"></div>
-      <div class="qz-hint" id="qzHint">Touche <b>1</b> à <b>4</b> ou clique sur une réponse</div>
+      <!-- 1. Choix : question, pub récompensée ou fin de partie -->
+      <div id="qzChoice">
+        <div class="qz-meta"><span class="qz-cat">❤ +1 VIE</span><span class="qz-once">1 SEULE FOIS PAR PARTIE</span></div>
+        <div class="qz-choices">
+          <button type="button" class="qz-choice" id="qzPickQuiz"><kbd>1</kbd><span><b>🧠 RÉPONDRE À UNE QUESTION</b><small>Bonne réponse = la partie continue</small></span></button>
+          <button type="button" class="qz-choice ad" id="qzPickAd"><kbd>2</kbd><span><b>🎬 REGARDER UNE PUB</b><small>Vidéo jusqu'au bout = la partie continue</small></span></button>
+          <button type="button" class="qz-skip" id="qzPickNo"><kbd>3</kbd> NON MERCI</button>
+        </div>
+        <div class="qz-res" id="qzAdMsg" role="status" aria-live="polite"></div>
+      </div>
+      <!-- 2. Question de culture générale -->
+      <div id="qzAsk" class="hidden">
+        <div class="qz-meta"><span class="qz-cat" id="qzCat"></span><span class="qz-once">1 SEULE FOIS PAR PARTIE</span></div>
+        <div class="qz-q" id="qzQuestion"></div>
+        <div class="qz-list" id="qzList"></div>
+        <div class="qz-res" id="qzResult" role="status" aria-live="assertive"></div>
+        <div class="qz-hint" id="qzHint">Touche <b>1</b> à <b>4</b> ou clique sur une réponse</div>
+      </div>
     </div>
   </div>
 
-  <!-- Canal des Pilotes : chat communautaire (piloté par js/chat.js) -->
-  <div id="chat" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="chatTitle">
-    <div class="modal-backdrop" data-close></div>
-    <div class="modal-win chat-win">
-      <div class="modal-head">
-        <div><div class="modal-kicker">COMMUNAUTÉ · ORION EN LIGNE</div><div class="modal-title" id="chatTitle">💬 CANAL DES PILOTES</div></div>
-        <button class="modal-x" data-close type="button" aria-label="Fermer">✕</button>
-      </div>
-      <div class="chat-bar">
-        <button type="button" class="chat-online" id="chatOnline" title="Voir les pilotes en ligne"><i></i><span id="chatOnlineTxt">pilotes en ligne</span></button>
-        <div class="lb-live" id="chatLive"><span class="dot"></span><span id="chatLiveTxt">CONNEXION…</span></div>
-      </div>
-      <div class="chat-online-list hidden" id="chatOnlineList"></div>
-      <div class="chat-feed" id="chatFeed" role="log" aria-live="polite" aria-label="Messages du canal">
-        <button type="button" class="linkbtn chat-older hidden" id="chatOlder">↑ MESSAGES PLUS ANCIENS</button>
-        <ol class="chat-list" id="chatList"></ol>
-      </div>
-      <button type="button" class="chat-new hidden" id="chatNew">▼ NOUVEAUX MESSAGES</button>
-      <form class="chat-form" id="chatForm" autocomplete="off">
-        <input id="chatInput" type="text" maxlength="280" enterkeyhint="send" autocomplete="off" aria-label="Ton message" placeholder="Message aux pilotes… (@ORION pour l'IA)">
-        <button class="chat-send" id="chatSend" type="submit" aria-label="Envoyer">➤</button>
-      </form>
-      <div class="chat-foot"><span class="chat-status" id="chatStatus" role="status"></span><span class="chat-count" id="chatCount">0/280</span></div>
-    </div>
-  </div>
-
-  <!-- Choix du pilote sur un appareil partagé (piloté par js/pilots.js) -->
-  <div id="pilots" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="plTitle">
-    <div class="modal-backdrop" data-close></div>
-    <div class="modal-win pl-win">
-      <div class="modal-head">
-        <div><div class="modal-kicker">APPAREIL PARTAGÉ</div><div class="modal-title" id="plTitle">👥 QUI PILOTE ?</div></div>
-        <button class="modal-x" data-close type="button" aria-label="Fermer">✕</button>
-      </div>
-      <p class="pl-hint" id="plHint"></p>
-      <ol class="pl-list" id="plList"></ol>
-      <button class="btn2" id="plAdd" type="button">➕ NOUVEAU JOUEUR</button>
-      <div class="lb-msg" id="plMsg"></div>
-    </div>
-  </div>
-
-  <!-- Identité du pilote : pseudo obligatoire (piloté par js/identity.js) -->
-  <div id="idm" class="modal idm hidden" role="dialog" aria-modal="true" aria-labelledby="idmTitle">
-    <div class="modal-backdrop" data-close></div>
-    <div class="modal-win idm-win">
-      <div class="modal-head">
-        <div><div class="modal-kicker" id="idmKicker">BIENVENUE, PILOTE</div><div class="modal-title" id="idmTitle">👤 CHOISIS TON IDENTITÉ</div></div>
-        <button class="modal-x hidden" id="idmClose" type="button" aria-label="Fermer">✕</button>
-      </div>
-      <p class="idm-text" id="idmText"></p>
-      <form id="idmForm" autocomplete="off" novalidate>
-        <label class="idm-label" for="idmInput">Pseudo</label>
-        <div class="idm-field"><span aria-hidden="true">👤</span>
-          <input id="idmInput" name="pseudo" maxlength="40" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="JERCAT" aria-describedby="idmRules idmStatus">
-          <span id="idmCount">0/15</span></div>
-        <ul class="idm-rules" id="idmRules">
-          <li id="idmRuleLen">3 à 15 caractères</li>
-          <li id="idmRuleChars">Lettres, chiffres, _ et - (sans espace ni accent)</li>
-        </ul>
-        <div class="idm-status" id="idmStatus" role="status" aria-live="polite"></div>
-        <button class="btn" id="idmSubmit" type="submit" disabled>VALIDER</button>
-      </form>
-    </div>
-  </div>
 </div>
 
 <!-- Banque de questions du quiz « seconde chance » (script classique, sans module) -->
+<script src="js/playgama.js"></script>
 <script src="js/quiz-questions.js"></script>
-<script>
+<!-- Code du jeu : exécuté par js/boot.js une fois le SDK Playgama initialisé -->
+<script type="text/plain" id="gameCode">
 'use strict';
 /* =========================================================
    SUN PILOT · NEON SKIES
@@ -664,9 +522,9 @@ const PNAME = { shield:'BOUCLIER !', magnet:'AIMANT ₿ !', turbo:'TURBO !' };
 /* Pièces spéciales (les probabilités d'apparition sont dans chaque mode : DIFFICULTIES.*.specials)
    - bleue : bonus = +5 ₿ et 50 points bruts (×5 une pièce classique, sans combo)
    - rouge : malus = retire 15 % du score actuel (au moins 30 points bruts × multiplicateur du mode)
-   Le malus porte sur le SCORE et jamais sur le compteur ₿ : retirer des Bitcoins abaisserait
-   le plafond de plausibilité vérifié par firestore.rules (score ≤ 5 × (distance × 2 + bitcoins × 40) + 100)
-   et un record honnête pourrait être refusé par le classement mondial. */
+   Le malus porte sur le SCORE et jamais sur le compteur ₿.
+   Un malus réellement subi programme une pub interstitielle Playgama à la prochaine pause
+   naturelle (voir « PUBLICITÉS DE MALUS »), jamais pendant l'action. */
 const SPECIAL = {
   blue:{ btc:5, raw:50, color:'#1e90ff', light:'#7fd8ff' },
   red:{ pct:0.15, minRaw:30, color:'#ff2a4a', light:'#ff9db0' },
@@ -679,10 +537,8 @@ const lerp = (a,b,t)=>a+(b-a)*t;
 const pick = arr=>arr[(Math.random()*arr.length)|0];
 function weighted(list){ let s=0; for(const [,w] of list) s+=w; let r=Math.random()*s;
   for(const [k,w] of list){ if((r-=w)<=0) return k; } return list[0][0]; }
-const store = {
-  get(k,d){ try{ const v=localStorage.getItem(k); return v===null?d:v; }catch(e){ return d; } },
-  set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
-};
+// Sauvegarde : uniquement via le SDK Playgama (bridge.storage, voir js/playgama.js)
+const store = PG.store;
 const $ = id=>document.getElementById(id);
 
 /* =========================================================
@@ -794,20 +650,7 @@ const D = ()=>DIFFICULTIES[diffId];
 // Pilote actif (appareil partagé) : chaque joueur a ses propres records locaux
 // Échelle des scores v2 (17/11/2026) : Débutant ×0,3 (au lieu de ×1), Pro ×5 (au lieu de ×3).
 // Les records locaux de chaque pilote sont convertis une seule fois, comme ceux du classement en ligne.
-(function migrateScoresV2(){
-  try{
-    if(localStorage.getItem('sp_score_version')==='2') return;
-    const F={beginner:0.3, pro:5/3};
-    Object.keys(localStorage).forEach(k=>{
-      const m=/^sp_best_(beginner|pro)(__.+)?$/.exec(k);
-      if(m){ const v=parseInt(localStorage.getItem(k),10)||0; localStorage.setItem(k,String(Math.round(v*F[m[1]]))); }
-      if(/^sp_online_best(__.+)?$/.test(k)) localStorage.removeItem(k);   // relu depuis le serveur au prochain record
-    });
-    localStorage.setItem('sp_score_version','2');
-  }catch(e){}
-})();
-let pilotId = (()=>{ try{ return JSON.parse(localStorage.getItem('sp_active_profile'))||'p0'; }catch(e){ return 'p0'; } })();
-let pilotName = '';
+const pilotId='p0';   // un seul joueur par appareil (plus de profils Firebase)
 const bestKey=(mode,pid=pilotId)=>pid==='p0'?'sp_best_'+mode:'sp_best_'+mode+'__'+pid;
 const bests = {};
 function loadBests(){
@@ -824,7 +667,8 @@ let seenTips = {}; try{ seenTips = JSON.parse(store.get('sp_tips','{}'))||{}; }c
    ========================================================= */
 const Sound = (()=>{
   let ac=null, master, sfx, music, noiseBuf, comp;
-  let muted = store.get('sp_muted','0')==='1';
+  let muted = store.get('sp_muted','0')==='1', platformAudio = true, adAudio = true;
+  const gainNow = ()=> (muted||!platformAudio||!adAudio) ? 0 : 0.8;
   let musicOn=false, nextNote=0, step=0, timer=null;
 
   function init(){
@@ -832,7 +676,7 @@ const Sound = (()=>{
     const AC = window.AudioContext||window.webkitAudioContext; if(!AC) return;
     ac = new AC();
     comp = ac.createDynamicsCompressor();
-    master = ac.createGain(); master.gain.value = muted?0:0.8;
+    master = ac.createGain(); master.gain.value = gainNow();
     comp.connect(master); master.connect(ac.destination);
     sfx = ac.createGain(); sfx.gain.value=0.9; sfx.connect(comp);
     music = ac.createGain(); music.gain.value=0; music.connect(comp);
@@ -896,7 +740,9 @@ const Sound = (()=>{
   return {
     init, startMusic, stopMusic,
     isMuted:()=>muted,
-    toggleMute(){ muted=!muted; store.set('sp_muted',muted?'1':'0'); if(master) master.gain.value=muted?0:0.8; return muted; },
+    toggleMute(){ muted=!muted; store.set('sp_muted',muted?'1':'0'); if(master) master.gain.value=gainNow(); return muted; },
+    setPlatformAudio(on){ platformAudio=on!==false; if(master) master.gain.value=gainNow(); },
+    setAdAudio(on){ adAudio=on!==false; if(master) master.gain.value=gainNow(); },
     flap(){ noise(0.16,0.10,'bandpass',900,300); },
     coin(c=0){ const m=1+Math.min(c,10)*0.045; tone(988*m,0.07,'square',0.09); tone(1319*m,0.14,'square',0.09,ac?ac.currentTime+0.06:null); },
     power(){ if(!ac) return; [523,659,784,1047,1319].forEach((f,i)=>tone(f,0.16,'triangle',0.18,ac.currentTime+i*0.06)); },
@@ -1710,20 +1556,13 @@ function closeSettings(){
   if(settingsResume){ settingsResume=false; resume(); }
 }
 const settingsOpen=()=>!$('settings').classList.contains('hidden');
-// Une fenêtre modale (classement, identité) est ouverte : le jeu ignore clavier et tactile
+// Une fenêtre modale (classement, quiz) est ouverte : le jeu ignore clavier et tactile
 const modalOpen=()=>document.body.classList.contains('modal-open');
-// Pseudo obligatoire : aucune partie ne démarre sans identité validée par Firebase
-const hasPilot=()=>!!(window.SunPilotIdentity&&window.SunPilotIdentity.getPseudo());
 
 /* =========================================================
    CYCLE DE PARTIE
    ========================================================= */
 function startGame(){
-  if(!hasPilot()){
-    if(window.SunPilotIdentity) window.SunPilotIdentity.requirePseudo();
-    else showBanner(location.protocol==='file:'?'👤 JEU EN LIGNE UNIQUEMENT':'⏳ CONNEXION EN COURS…');
-    return;
-  }
   Sound.init(); Sound.startMusic();
   const d=D();
   state='play'; holding=false;
@@ -1736,7 +1575,7 @@ function startGame(){
   spawnAcc=-250; nextSpacing=450; powerAcc=0; nextPower=rand(...d.powerDist)*0.8; lastSafeY=P.y;
   combo=0; comboTimer=0; recordAnnounced=false; newRecord=false; fwCount=0;
   idleTime=0;
-  quizUsed=false; Quiz.closeNow(); updateLifeHud(1);
+  quizUsed=false; Quiz.closeNow(); updateLifeHud(1); MalusAds.reset();
   $('coinMsg').className=''; $('coinMsg').textContent=''; $('score').classList.remove('fx-blue','fx-red');   // pas de message résiduel
   runMinOrder=d.order; bestAtStart=bests[d.id];
   hintsThisRun.clear(); hideTip(); tutStop();
@@ -1768,16 +1607,15 @@ function gameOver(){
   $('goDist').textContent=Math.round(runDist/10)+' m';
   $('goMode').innerHTML=`${cd.emoji} MODE ${cd.label} · SCORE ×${fmtMul(cd.scoreMul)}`+(cid!==diffId?`<br><span style="font-size:10px;opacity:.8">Partie comptée en ${cd.label} (mode le plus facile utilisé)</span>`:'');
   $('recordBadge').classList.toggle('hidden',!newRecord);
-  $('over').classList.remove('hidden'); $('hud').classList.add('hidden'); $('btnPause').classList.add('hidden');
-  // Envoi au classement mondial (js/leaderboard.js écoute cet événement)
   $('goOnline').textContent='';
-  window.dispatchEvent(new CustomEvent('sunpilot:gameover',{detail:{
-    score, mode:cid, bitcoins:coinsCount, distance:Math.round(runDist/10), level, newLocalRecord:newRecord, profileId:pilotId }}));
+  if(PG.lbVisible()) PG.setScore('best_'+cid, score).then(ok=>{ if(ok&&state==='over') $('goOnline').textContent='🏆 Score envoyé au classement Playgama'; });
+  $('over').classList.remove('hidden'); $('hud').classList.add('hidden'); $('btnPause').classList.add('hidden');
   runMinOrder=D().order; renderDiffUI();
-  canRestart=false; setTimeout(()=>canRestart=true,650);
+  canRestart=false; setTimeout(()=>{ if(!MalusAds.showing) canRestart=true; },650);
+  MalusAds.showIfPending();
 }
-function pause(silent){ if(state!=='play') return; state='paused'; holding=false; Sound.stopMusic(); if(!silent) $('pauseScreen').classList.remove('hidden'); }
-function resume(){ if(state!=='paused') return; state='play'; Sound.init(); Sound.startMusic(); $('pauseScreen').classList.add('hidden'); last=performance.now(); }
+function pause(silent){ if(state!=='play') return; state='paused'; holding=false; Sound.stopMusic(); if(!silent){ $('pauseScreen').classList.remove('hidden'); MalusAds.showIfPending(); } }
+function resume(){ if(state!=='paused'||MalusAds.showing) return; state='play'; Sound.init(); Sound.startMusic(); $('pauseScreen').classList.add('hidden'); last=performance.now(); }
 
 function showBanner(text,cls=''){
   const b=$('banner'); b.textContent=text; b.className=''; void b.offsetWidth; b.className='show '+cls;
@@ -1787,17 +1625,16 @@ function showBanner(text,cls=''){
    SECONDE CHANCE : QUESTION DE CULTURE GÉNÉRALE
    ---------------------------------------------------------
    Quand le joueur perd sa vie, une fois par partie, une
-   question (js/quiz-questions.js) s'affiche à la place du
-   Game Over. Bonne réponse : +1 vie, la partie reprend avec
-   2,5 s d'invulnérabilité. Mauvaise réponse : Game Over.
-   Si la banque de questions n'a pas pu se charger, le jeu
-   passe directement au Game Over (rien ne casse).
+   fenêtre propose : répondre à une question (js/quiz-questions.js),
+   regarder une pub récompensée Playgama, ou NON MERCI.
+   Bonne réponse ou pub vue en entier : +1 vie, la partie reprend
+   avec 2,5 s d'invulnérabilité. Sinon : Game Over normal.
    ========================================================= */
 // HUD : vies restantes + état de la seconde chance
 function updateLifeHud(lives){
   $('lifeHud').firstChild.nodeValue=`❤ VIE ×${lives} · `;
   $('quizHud').className=quizUsed?'used':'';
-  $('quizHud').title=quizUsed?'Seconde chance déjà utilisée':'Une question pour récupérer une vie (1 fois par partie)';
+  $('quizHud').title=quizUsed?'Seconde chance déjà utilisée':'Une question ou une pub pour récupérer une vie (1 fois par partie)';
 }
 const Quiz=(()=>{
   const el=$('quiz'), list=$('qzList'), res=$('qzResult');
@@ -1830,15 +1667,43 @@ const Quiz=(()=>{
     });
     res.className='qz-res'; res.innerHTML=''; $('qzHint').classList.remove('hidden');
   }
+  // Étape « choix » : question, pub récompensée ou fin de partie (une seule seconde chance par partie)
+  let mode='choice', adBusy=false;
   function open(){
-    state='quiz'; quizUsed=true; answered=false; holding=false;
-    current=draw(); render(); updateLifeHud(0);
+    state='quiz'; quizUsed=true; answered=true; holding=false; mode='choice'; adBusy=false;
+    current=null; updateLifeHud(0);
+    $('qzChoice').classList.remove('hidden'); $('qzAsk').classList.add('hidden');
+    $('qzTitle').textContent='🎈 CONTINUER LA PARTIE ?';
+    $('qzPickQuiz').disabled=!bank().length;
+    $('qzPickAd').classList.toggle('hidden',!PG.rewardedSupported()); $('qzPickAd').disabled=false;
+    const m=$('qzAdMsg'); m.className='qz-res'; m.textContent='';
     $('btnPause').classList.add('hidden'); hideTip();
     el.classList.remove('hidden','closing'); void el.offsetWidth; el.classList.add('open');
     document.body.classList.add('modal-open');                       // le jeu ignore clavier/tactile
     Sound.quizOpen();
-    setTimeout(()=>{ const f=list.querySelector('button'); if(f) f.focus({preventScroll:true}); },400);
+    setTimeout(()=>{ const f=$('qzChoice').querySelector('button:not(:disabled):not(.hidden)'); if(f) f.focus({preventScroll:true}); },400);
   }
+  function pickQuiz(){
+    if(mode!=='choice'||adBusy||!bank().length) return;
+    mode='ask'; answered=false; current=draw(); render();
+    $('qzTitle').textContent='🧠 RÉPONDS POUR REPARTIR';
+    $('qzChoice').classList.add('hidden'); $('qzAsk').classList.remove('hidden');
+    setTimeout(()=>{ const f=list.querySelector('button'); if(f) f.focus({preventScroll:true}); },60);
+  }
+  function pickAd(){
+    if(mode!=='choice'||adBusy||!PG.rewardedSupported()) return;
+    adBusy=true; $('qzPickAd').disabled=true; Sound.stopMusic(); Sound.setAdAudio(false);
+    PG.rewarded('continue').then(ok=>{
+      adBusy=false; Sound.setAdAudio(true);
+      if(state!=='quiz'||mode!=='choice') return;
+      if(ok){ mode='done'; const m=$('qzAdMsg'); m.className='qz-res show good'; m.innerHTML='✔ MERCI !<small>❤ +1 vie récupérée : la partie continue…</small>'; Sound.quizGood(); timer=setTimeout(()=>close(revive),1200); }
+      else { const m=$('qzAdMsg'); m.className='qz-res show bad'; m.innerHTML='PAS DE VIE BONUS<small>La pub n\'a pas été vue jusqu\'au bout. Réponds à une question ou termine la partie.</small>'; }
+    });
+  }
+  function pickNo(){ if(mode!=='choice'||adBusy) return; mode='done'; close(gameOver); }
+  $('qzPickQuiz').addEventListener('click',pickQuiz);
+  $('qzPickAd').addEventListener('click',pickAd);
+  $('qzPickNo').addEventListener('click',pickNo);
   function answer(k){
     if(answered||!current) return; answered=true;
     const btns=[...list.children], good=current.opts[k].ok, gi=current.opts.findIndex(o=>o.ok);
@@ -1863,18 +1728,25 @@ const Quiz=(()=>{
   }
   // Fermeture immédiate (nouvelle partie) : aucun effet sur l'état du jeu
   function closeNow(){
-    clearTimeout(timer); answered=true; current=null;
+    clearTimeout(timer); answered=true; current=null; mode='done';
     if(el.classList.contains('hidden')) return;
     el.classList.add('hidden'); el.classList.remove('open','closing');
     if(!document.querySelector('.modal.open')) document.body.classList.remove('modal-open');
   }
   // Touches 1 à 4 (clavier et pavé numérique) pour répondre
   window.addEventListener('keydown',e=>{
-    if(state!=='quiz'||answered) return;
+    if(state!=='quiz') return;
+    if(mode==='choice'){
+      const c=/^(Digit|Numpad)([1-3])$/.exec(e.code); if(!c) return;
+      e.preventDefault(); e.stopPropagation();
+      if(c[2]==='1') pickQuiz(); else if(c[2]==='2'){ if(!$('qzPickAd').classList.contains('hidden')) pickAd(); } else pickNo();
+      return;
+    }
+    if(answered) return;
     const m=/^(Digit|Numpad)([1-4])$/.exec(e.code);
     if(m){ e.preventDefault(); e.stopPropagation(); answer(+m[2]-1); }
   },true);
-  return { open, closeNow, available:()=>bank().length>0, isOpen:()=>state==='quiz' };
+  return { open, closeNow, available:()=>bank().length>0||PG.rewardedSupported(), isOpen:()=>state==='quiz' };
 })();
 // Bonne réponse : le ballon repart, la zone devant lui est dégagée
 function revive(){
@@ -1959,7 +1831,36 @@ function collectRed(c){
   for(let i=0;i<14;i++) emit({type:'spark',x:c.x,y:c.y,vx:rand(-320,320),vy:rand(-320,320),life:rand(.2,.45),size:2.4,color:'#ffd0d8',drag:3});
   shake=Math.max(shake,9); flash={a:.38,c:cfg.color}; Sound.penalty();
   coinFx('red',`🔴 -${loss} RÉCOMPENSES`);
+  if(loss>0) MalusAds.flag();
 }
+
+/* =========================================================
+   PUBLICITÉS DE MALUS (Playgama, emplacement « malus »)
+   ---------------------------------------------------------
+   Une pièce rouge qui retire des points programme une pub
+   interstitielle. Elle n'apparaît JAMAIS pendant l'action
+   (règle Playgama 2.1.3) : seulement à la prochaine pause
+   naturelle (pause demandée par le joueur, fin de partie).
+   Anti-abus : au plus une pub de malus toutes les 3 minutes,
+   et le SDK applique en plus sa propre fréquence.
+   ========================================================= */
+const MalusAds = (() => {
+  const COOLDOWN = 180000;
+  let pending=false, last=-Infinity, showing=false;
+  function flag(){ pending=true; }
+  function showIfPending(){
+    if(!pending || showing || state==='play' || state==='dying') return false;
+    if(performance.now()-last < COOLDOWN){ pending=false; return false; }
+    pending=false; showing=true; last=performance.now();
+    const restartWas=canRestart; canRestart=false;
+    Sound.stopMusic(); Sound.setAdAudio(false);
+    PG.interstitial('malus').then(()=>{
+      showing=false; Sound.setAdAudio(true); canRestart=restartWas||state==='over';
+    });
+    return true;
+  }
+  return { flag, showIfPending, reset(){ pending=false; }, get pending(){ return pending; }, get showing(){ return showing; } };
+})();
 
 function updatePlay(dt){
   const d=D();
@@ -2198,24 +2099,6 @@ function drawAids(){
   }
 }
 
-/* Étiquette néon avec le pseudo du pilote, au-dessus de la montgolfière */
-function drawPilotTag(x,y,alpha){
-  if(!pilotName) return;
-  ctx.save();
-  ctx.font='900 13px Orbitron, "Segoe UI", sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
-  const label='👤 '+pilotName, w=ctx.measureText(label).width+18, h=22;
-  const tx=clamp(x,w/2+6,W-w/2-6), ty=Math.max(y,h/2+4);
-  ctx.globalAlpha=alpha*0.9;
-  ctx.fillStyle='rgba(8,3,22,.72)'; rr(ctx,tx-w/2,ty-h/2,w,h,h/2); ctx.fill();
-  ctx.strokeStyle='#00f0ff'; ctx.lineWidth=1.5; ctx.stroke();
-  ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=alpha*0.35;
-  ctx.drawImage(glow('#00f0ff'),tx-w/2-10,ty-h,w+20,h*2);
-  ctx.globalCompositeOperation='source-over'; ctx.globalAlpha=alpha;
-  ctx.fillStyle='#fff'; ctx.shadowColor='#ff2fd0'; ctx.shadowBlur=8;
-  ctx.fillText(label,tx,ty+1);
-  ctx.restore();
-}
-
 function render(){
   ctx.setTransform(DPR*SCALE,0,0,DPR*SCALE,0,0);
   ctx.fillStyle='#05010c'; ctx.fillRect(-60,-60,W+120,H+120);
@@ -2252,7 +2135,6 @@ function render(){
     if(state!=='dying') drawPlayerFx();
     const a=(P.invuln>0&&P.turbo<=0&&Math.sin(time*30)<0)?0.4:1;
     drawHero(P.x,P.y,PS,state==='dying'?P.rot:P.tilt+Math.sin(time*1.5)*0.03,time,P.flame>0||P.turbo>0,a);
-    if(state!=='dying') drawPilotTag(P.x,P.y-62*PS-16,a);
   }
 
   // particules (confettis normaux, puis lumières additives)
@@ -2294,7 +2176,6 @@ function updateHud(force){
   setText('score',String(score)); setText('coins',String(coinsCount));
   setText('combo',combo>=5?'COMBO x'+Math.min(1+Math.floor(combo/5),4):'');
   setText('bestHud',String(Math.max(bests[creditedId()],score)));
-  setText('hudRecord',String(Math.max(bests[creditedId()],score)));
   setText('speedHud','x'+(speed/CFG.baseSpeed).toFixed(1)); setText('levelHud',String(level));
   for(const k of ['shield','magnet','turbo']){
     const el=$('pw-'+k), on=P[k]>0;
@@ -2323,17 +2204,16 @@ window.addEventListener('keydown',e=>{
   // Touches 1, 2, 3… : choix direct de la difficulté (fonctionne aussi en jeu)
   const n=/^(Digit|Numpad)(\d)$/.exec(k);
   if(n){ const d=DIFF_LIST[+n[2]-1]; if(d){ Sound.init(); setDifficulty(d.id); } return; }
-  if(settingsOpen()){ if(k==='Escape'||k==='Enter'){ e.preventDefault(); closeSettings(); } return; }
+  if(settingsOpen()){ if(k==='Enter'){ e.preventDefault(); closeSettings(); } return; }
   if(k==='KeyO'){ openSettings(); return; }
-  if(k==='KeyL'&&(state==='menu'||state==='over')){ openLeaderboard(); return; }
-  if(k==='KeyC'&&(state==='menu'||state==='over')){ openChat(); return; }
+  if(k==='KeyL'&&(state==='menu'||state==='over')&&PG.lbVisible()){ openLeaderboard(); return; }
   if(k==='Space'||k==='ArrowUp'||k==='KeyW'||k==='Enter'){
     e.preventDefault(); if(e.repeat) return;
     if(state==='play') press();
     else if(state==='menu') playPressed();
     else if(state==='over'&&canRestart) startGame();
     else if(state==='paused') resume();
-  } else if(k==='KeyP'||k==='Escape'){ state==='play'?pause():resume(); }
+  } else if(k==='KeyP'){ state==='play'?pause():resume(); }
   else if(k==='KeyM') toggleMute();
 });
 window.addEventListener('keyup',e=>{ if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW') release(); });
@@ -2344,30 +2224,7 @@ $('btnMute').textContent=Sound.isMuted()?'🔇':'🔊';
 $('btnMute').addEventListener('click',toggleMute);
 $('btnPlay').addEventListener('click',playPressed);
 $('btnReplay').addEventListener('click',()=>{ if(canRestart) startGame(); });
-// Plusieurs joueurs sur l'appareil : on demande « qui pilote ? » avant de décoller
-function playPressed(){
-  if(window.SunPilotPilots && window.SunPilotPilots.count()>1){ Sound.init(); window.SunPilotPilots.open('play',startGame); }
-  else startGame();
-}
-function openPilots(purpose,cb){
-  Sound.init();
-  if(window.SunPilotPilots) window.SunPilotPilots.open(purpose,cb);
-  else showBanner(location.protocol==='file:'?'👤 JEU EN LIGNE UNIQUEMENT':'⏳ CONNEXION EN COURS…');
-}
-$('btnNextPilot').addEventListener('click',()=>{ if(canRestart) openPilots('play',startGame); });
-$('btnPilots').addEventListener('click',()=>openPilots('manage'));
-$('btnManagePilots').addEventListener('click',()=>{
-  // Pas de changement de pilote pendant une partie en cours
-  if(state==='play'||state==='paused'||state==='dying'){ showBanner('👥 TERMINE LA PARTIE D\'ABORD'); return; }
-  closeSettings(); openPilots('manage');
-});
-// Changement de pilote : ses records et son pseudo remplacent ceux du précédent
-window.addEventListener('sunpilot:identity',e=>{
-  const d=e.detail||{};
-  if(d.profileId && d.profileId!==pilotId){ pilotId=d.profileId; loadBests(); }
-  pilotName=d.pseudo||'';
-  renderDiffUI(); hudCache.bestHud=null; updateHud(true);
-});
+function playPressed(){ startGame(); }
 $('btnPause').addEventListener('click',()=>state==='play'?pause():resume());
 $('btnResume').addEventListener('click',resume);
 $('btnSettings').addEventListener('click',()=>settingsOpen()?closeSettings():openSettings());
@@ -2390,39 +2247,63 @@ function frame(now){
 requestAnimationFrame(frame);
 
 /* =========================================================
-   PONT VERS LE CLASSEMENT EN LIGNE (js/leaderboard.js)
-   Le jeu reste 100 % jouable si Firebase est absent.
+   CLASSEMENT PLAYGAMA (Bridge SaaS)
+   Un classement par difficulté : best_beginner, best_intermediate,
+   best_pro. Playgama garde le meilleur score de chaque joueur.
    ========================================================= */
-window.SunPilot = {
-  DIFF_LIST, DIFFICULTIES, fmtMul,
-  getDiff: ()=>diffId,
-  getLocalBests: ()=>({...bests}),
-  isPlaying: ()=>state==='play'||state==='dying'||state==='quiz',
-};
+let lbMode=null;
+function renderLeaderboard(){
+  const tabs=$('lbTabs'); tabs.innerHTML='';
+  DIFF_LIST.forEach(d=>{
+    const b=document.createElement('button'); b.type='button'; b.className='lb-tab'+(d.id===lbMode?' on':''); b.style.setProperty('--c',d.color);
+    b.setAttribute('role','tab'); b.textContent=d.emoji+' '+(d.short||d.label);
+    b.addEventListener('click',()=>{ if(lbMode!==d.id){ lbMode=d.id; renderLeaderboard(); } });
+    tabs.appendChild(b);
+  });
+  const list=$('lbList'), msg=$('lbMsg'), mode=lbMode;
+  list.innerHTML='<li class="lb-row skel"></li><li class="lb-row skel"></li><li class="lb-row skel"></li>'; msg.textContent='';
+  PG.getEntries('best_'+mode).then(entries=>{
+    if(mode!==lbMode) return;                                   // onglet changé entre-temps
+    list.innerHTML='';
+    if(entries===null){ msg.textContent='Classement indisponible pour le moment.'; return; }
+    if(!entries.length){ const li=document.createElement('li'); li.className='lb-empty'; li.textContent='Aucun score pour l\'instant : sois le premier !'; list.appendChild(li); return; }
+    entries.slice(0,10).forEach((e,i)=>{
+      const r=e.rank||i+1, li=document.createElement('li'); li.className='lb-row'+(r<=3?' r'+r:'');
+      const rk=document.createElement('span'); rk.className='lb-rank'; rk.textContent=r===1?'🥇':r===2?'🥈':r===3?'🥉':String(r);
+      const who=document.createElement('span'); who.className='lb-who'; const nm=document.createElement('span'); nm.className='lb-name'; nm.textContent=e.name||'Pilote'; who.appendChild(nm);
+      const sc=document.createElement('span'); sc.className='lb-score'; sc.textContent=Number(e.score||0).toLocaleString('fr-FR');
+      li.append(rk,who,sc); list.appendChild(li);
+    });
+  });
+}
 function openLeaderboard(){
   Sound.init();
-  if(window.SunPilotLB) window.SunPilotLB.open();
-  // Fichier ouvert directement (file://) : les modules ES et Firebase ne peuvent pas se charger
-  else showBanner(location.protocol==='file:'?'🏆 CLASSEMENT : VERSION EN LIGNE':'🏆 CLASSEMENT INDISPONIBLE');
+  if(PG.lbType()==='native_popup'){ PG.showNativePopup('best_'+creditedId()); return; }
+  if(!PG.lbVisible()) return;
+  lbMode=creditedId(); renderLeaderboard();
+  const el=$('lb'); el.classList.remove('hidden','closing'); void el.offsetWidth; el.classList.add('open'); document.body.classList.add('modal-open');
 }
+function closeLeaderboard(){
+  const el=$('lb'); if(!el.classList.contains('open')) return;
+  el.classList.remove('open'); el.classList.add('closing');
+  setTimeout(()=>{ el.classList.add('hidden'); el.classList.remove('closing'); if(!document.querySelector('.modal.open')) document.body.classList.remove('modal-open'); },240);
+}
+document.querySelectorAll('#lb [data-close]').forEach(b=>b.addEventListener('click',closeLeaderboard));
+window.addEventListener('keydown',e=>{ if($('lb').classList.contains('open')&&(e.code==='Enter'||e.code==='Space')){ e.preventDefault(); closeLeaderboard(); } },true);
 $('btnLeaderboard').addEventListener('click',openLeaderboard);
-// Modules Firebase introuvables (fichier ouvert en local, réseau coupé…) : le jeu reste verrouillé
-function spModuleFailed(){
-  const b=$('btnPlay'); b.disabled=true;
-  b.textContent=location.protocol==='file:'?'👤 JEU EN LIGNE UNIQUEMENT':'⚠ CONNEXION IMPOSSIBLE';
-}
-if(location.protocol==='file:') setTimeout(()=>{ if(!window.SunPilotIdentity) spModuleFailed(); },1500);
 $('btnLeaderboard2').addEventListener('click',openLeaderboard);
-// Canal des Pilotes (js/chat.js)
-function openChat(){
-  Sound.init();
-  if(window.SunPilotChat) window.SunPilotChat.open();
-  else showBanner(location.protocol==='file:'?'💬 CANAL : VERSION EN LIGNE':'💬 CANAL INDISPONIBLE');
-}
-$('btnChat').addEventListener('click',openChat);
-$('btnChat2').addEventListener('click',openChat);
+// Boutons visibles seulement si Playgama propose un classement sur cette plateforme
+PG.init().then(()=>{ const v=PG.lbVisible(); $('btnLeaderboard').classList.toggle('hidden',!v); $('btnLeaderboard2').classList.toggle('hidden',!v); });
+
+/* =========================================================
+   PLATEFORME PLAYGAMA : pause, son, chargement terminé
+   ========================================================= */
+// La plateforme met le jeu en pause (onglet caché, pub, menu du portail)
+PG.onPause(p=>{ if(p){ pause(true); Sound.stopMusic(); } else if(state==='paused' && $('pauseScreen').classList.contains('hidden')) resume(); });
+// La plateforme coupe / rétablit le son
+PG.onAudio(on=>Sound.setPlatformAudio(on));
+Sound.setPlatformAudio(PG.audioAllowed);
 </script>
-<!-- Firebase : identité du pilote + classement mondial (modules ES) -->
-<script type="module" src="js/main.js" onerror="spModuleFailed()"></script>
+<script src="js/boot.js"></script>
 </body>
 </html>
