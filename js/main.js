@@ -1,4 +1,3 @@
-/* Point d'entrée Firebase du jeu : pilotes et identité, Canal des Pilotes. */
+/* Point d'entrée Firebase du jeu : pilotes et identité. */
 import "./identity.js";
 import "./pilots.js";
-import "./chat.js";
