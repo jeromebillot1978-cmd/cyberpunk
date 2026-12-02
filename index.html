@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" class="pg-boot">
 <head>
 <!-- Playgama Bridge SDK : premier script de la page (voir js/playgama.js) -->
 <script src="https://bridge.playgama.com/v2/stable/playgama-bridge.js"></script>
@@ -42,13 +42,11 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"VideoGame","name":"Sun Pilot · Neon Skies","url":"https://cyberpunk.jercat.fr/","image":"https://cyberpunk.jercat.fr/og-image.jpg","description":"Pilote ta montgolfière-soleil dans une ville cyberpunk néon : évite drones, câbles et hologrammes, ramasse des Bitcoins et grimpe au classement mondial. 3 modes : Débutant, Intermédiaire, Pro.","inLanguage":"fr","genre":["Arcade","Cyberpunk"],"gamePlatform":["Web","Mobile","Desktop"],"applicationCategory":"Game","operatingSystem":"Navigateur web","playMode":"SinglePlayer","author":{"@type":"Person","name":"Jercat"},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}
 </script>
-<!-- Vercel Web Analytics : visiteurs et pages vues (anonyme, sans cookie) -->
-<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
-<script defer src="/_vercel/insights/script.js"></script>
-<!-- Polices (facultatives : le jeu fonctionne hors-ligne avec les polices système) -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+<!-- Polices embarquées (aucune ressource externe) -->
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
+/* Rien n'est affiché avant l'initialisation du SDK Playgama */
+html.pg-boot body{visibility:hidden}
 /* =========================================================
    STYLES — interface cyberpunk (HUD, menus, bannières)
    ========================================================= */
@@ -230,31 +228,6 @@ body.diff-beginner #fx{background:repeating-linear-gradient(0deg,rgba(255,255,25
 .lb-msg{min-height:16px;margin-top:6px;font-size:13px;color:#a99ad0;text-align:center}
 .linkbtn{cursor:pointer;padding:7px 11px;border-radius:6px;font-family:var(--fh);font-size:11px;font-weight:900;letter-spacing:1px;color:var(--cyan);
   background:rgba(0,240,255,.08);border:1px solid rgba(0,240,255,.6);box-shadow:0 0 10px rgba(0,240,255,.3)}
-/* ---------- Identité du pilote ---------- */
-.pilot{display:inline-flex;align-items:center;gap:6px;font-family:var(--fh);font-weight:900;letter-spacing:1px;color:#fff;
-  text-shadow:0 0 8px var(--cyan),0 0 18px rgba(0,240,255,.6)}
-.pilot.menu{margin-top:10px;font-size:15px;padding:6px 14px;border-radius:999px;border:1px solid rgba(0,240,255,.55);background:rgba(0,240,255,.07)}
-.pilot.hud{font-size:12px;margin-bottom:4px;color:#e9fdff}
-.pilot.go{margin-top:8px;font-size:14px}
-.idm-win{max-width:440px;text-align:left}
-.idm.mandatory .modal-win{border-color:var(--pink);box-shadow:0 0 26px rgba(255,47,208,.5),0 0 60px rgba(0,240,255,.3),inset 0 0 40px rgba(138,60,255,.18)}
-.idm-text{margin-top:10px;font-size:16px;line-height:1.35;color:#e6dcff}
-.idm-label{display:block;margin-top:16px;font-family:var(--fh);font-size:11px;letter-spacing:3px;color:var(--cyan)}
-.idm-field{display:flex;align-items:center;gap:10px;margin-top:6px;padding:4px 12px;border-radius:8px;border:1px solid rgba(0,240,255,.6);
-  background:rgba(0,0,0,.5);box-shadow:inset 0 0 14px rgba(0,240,255,.15)}
-.idm-field:focus-within{border-color:var(--pink);box-shadow:0 0 16px rgba(255,47,208,.55),inset 0 0 14px rgba(255,47,208,.15)}
-.idm-field input{flex:1;min-width:0;padding:11px 0;border:none;outline:none;background:transparent;color:#fff;
-  font-family:var(--fh);font-weight:900;font-size:19px;letter-spacing:2px;user-select:text;-webkit-user-select:text}
-.idm-field span{font-size:18px}
-#idmCount{font-family:var(--fh);font-size:11px;color:#a99ad0}
-.idm-rules{list-style:none;margin:10px 0 0;padding:0;font-size:14px;color:#a99ad0;line-height:1.5}
-.idm-rules li::before{content:"○ ";color:#7a6aa8}
-.idm-rules li.ok{color:#c9ffe0}
-.idm-rules li.ok::before{content:"✔ ";color:#39ff88}
-.idm-status{min-height:22px;margin-top:10px;font-weight:700;font-size:16px;color:#e6dcff}
-.idm-status.ok{color:#39ff88;text-shadow:0 0 8px rgba(57,255,136,.7)}
-.idm-status.err{color:#ff5a7a;text-shadow:0 0 8px rgba(255,42,74,.6)}
-.idm-win .btn{width:100%;margin-top:12px}
 .btn:disabled{opacity:.45;cursor:not-allowed;transform:none;filter:grayscale(.4);box-shadow:none}
 button.pilot{cursor:pointer;font-size:inherit}
 .hudrec{font-family:var(--fh);font-size:11px;letter-spacing:2px;color:#d9c8ff;margin-bottom:6px}
@@ -364,8 +337,6 @@ button.pilot small{font-family:var(--fh);font-size:10px;letter-spacing:1px;color
   <!-- HUD en jeu -->
   <div id="hud" class="hidden">
     <div>
-      <div class="pilot hud js-pilot hidden">👤 <span class="js-pseudo"></span></div>
-      <div class="hudrec js-pilot hidden">🏆 RECORD <b id="hudRecord">0</b></div>
       <div class="lbl">SCORE</div>
       <div id="score">0</div>
       <div class="coinrow">₿ <span id="coins">0</span> <span id="combo"></span></div>
@@ -400,13 +371,11 @@ button.pilot small{font-family:var(--fh);font-size:10px;letter-spacing:1px;color
     <div class="panel">
       <div class="title">SUN PILOT</div>
       <div class="sub">NEON SKIES ₿</div>
-      <button type="button" class="pilot menu js-pilot hidden" id="btnPilots" title="Changer de joueur">👤 <span class="js-pseudo"></span> <small>👥 CHANGER</small></button>
       <div class="diffs" id="diffMenu"></div>
       <div class="ddesc" id="diffDescMenu"></div>
       <div class="best">RECORD <span id="bestMenuLabel"></span> : <b id="bestMenu">0</b></div>
-      <div class="btnrow"><button class="btn" id="btnPlay" disabled>⏳ CONNEXION…</button>
+      <div class="btnrow"><button class="btn" id="btnPlay">▶ JOUER</button>
       <button class="btn2 hidden" id="btnLeaderboard">🏆 CLASSEMENT</button></div>
-      <div class="needpseudo hidden" id="needPseudo" role="status">⚠ Choisissez un pseudo pour commencer.</div>
       <div class="help">Maintiens <kbd>CLIC</kbd> <kbd>ESPACE</kbd> ou le doigt sur l'écran pour monter.<br>Relâche pour redescendre.</div>
       <div class="legend">
         <span style="color:#00e5ff">🛡 Bouclier</span>
@@ -436,10 +405,6 @@ button.pilot small{font-family:var(--fh);font-size:10px;letter-spacing:1px;color
       <div class="diffs" id="diffSettings"></div>
       <div class="ddesc" id="diffDescSettings"></div>
       <ul class="dfeat" id="diffFeatures"></ul>
-      <div class="sub" style="margin-top:16px">PILOTE</div>
-      <div class="pilot menu js-pilot hidden">👤 <span class="js-pseudo"></span></div>
-      <div class="btnrow"><button class="btn2" id="btnEditPseudo">✏ MODIFIER MON PSEUDO</button>
-      <button class="btn2" id="btnManagePilots">👥 GÉRER LES JOUEURS</button></div>
       <div class="note">Le changement s'applique immédiatement, sans redémarrer.<br>Une partie est comptée dans le mode le plus facile utilisé.</div>
       <button class="btn" id="btnCloseSettings">✔ FERMER</button>
     </div>
@@ -451,7 +416,6 @@ button.pilot small{font-family:var(--fh);font-size:10px;letter-spacing:1px;color
   <div id="over" class="screen hidden">
     <div class="panel">
       <div class="go-title">GAME OVER</div>
-      <div class="pilot go js-pilot hidden">👤 <span class="js-pseudo"></span></div>
       <div class="gomode" id="goMode"></div>
       <div id="recordBadge" class="hidden">🏆 NOUVEAU RECORD !</div>
       <div class="stats">
@@ -462,8 +426,7 @@ button.pilot small{font-family:var(--fh);font-size:10px;letter-spacing:1px;color
       </div>
       <div class="goonline" id="goOnline"></div>
       <div class="btnrow"><button class="btn" id="btnReplay">↻ REJOUER</button>
-      <button class="btn2 hidden" id="btnLeaderboard2">🏆 CLASSEMENT</button>
-      <button class="btn2" id="btnNextPilot">👥 JOUEUR SUIVANT</button></div>
+      <button class="btn2 hidden" id="btnLeaderboard2">🏆 CLASSEMENT</button></div>
       <div class="small">ou appuie sur Espace</div>
     </div>
   </div>
@@ -497,50 +460,13 @@ button.pilot small{font-family:var(--fh);font-size:10px;letter-spacing:1px;color
     </div>
   </div>
 
-  <!-- Choix du pilote sur un appareil partagé (piloté par js/pilots.js) -->
-  <div id="pilots" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="plTitle">
-    <div class="modal-backdrop" data-close></div>
-    <div class="modal-win pl-win">
-      <div class="modal-head">
-        <div><div class="modal-kicker">APPAREIL PARTAGÉ</div><div class="modal-title" id="plTitle">👥 QUI PILOTE ?</div></div>
-        <button class="modal-x" data-close type="button" aria-label="Fermer">✕</button>
-      </div>
-      <p class="pl-hint" id="plHint"></p>
-      <ol class="pl-list" id="plList"></ol>
-      <button class="btn2" id="plAdd" type="button">➕ NOUVEAU JOUEUR</button>
-      <div class="lb-msg" id="plMsg"></div>
-    </div>
-  </div>
-
-  <!-- Identité du pilote : pseudo obligatoire (piloté par js/identity.js) -->
-  <div id="idm" class="modal idm hidden" role="dialog" aria-modal="true" aria-labelledby="idmTitle">
-    <div class="modal-backdrop" data-close></div>
-    <div class="modal-win idm-win">
-      <div class="modal-head">
-        <div><div class="modal-kicker" id="idmKicker">BIENVENUE, PILOTE</div><div class="modal-title" id="idmTitle">👤 CHOISIS TON IDENTITÉ</div></div>
-        <button class="modal-x hidden" id="idmClose" type="button" aria-label="Fermer">✕</button>
-      </div>
-      <p class="idm-text" id="idmText"></p>
-      <form id="idmForm" autocomplete="off" novalidate>
-        <label class="idm-label" for="idmInput">Pseudo</label>
-        <div class="idm-field"><span aria-hidden="true">👤</span>
-          <input id="idmInput" name="pseudo" maxlength="40" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="JERCAT" aria-describedby="idmRules idmStatus">
-          <span id="idmCount">0/15</span></div>
-        <ul class="idm-rules" id="idmRules">
-          <li id="idmRuleLen">3 à 15 caractères</li>
-          <li id="idmRuleChars">Lettres, chiffres, _ et - (sans espace ni accent)</li>
-        </ul>
-        <div class="idm-status" id="idmStatus" role="status" aria-live="polite"></div>
-        <button class="btn" id="idmSubmit" type="submit" disabled>VALIDER</button>
-      </form>
-    </div>
-  </div>
 </div>
 
 <!-- Banque de questions du quiz « seconde chance » (script classique, sans module) -->
 <script src="js/playgama.js"></script>
 <script src="js/quiz-questions.js"></script>
-<script>
+<!-- Code du jeu : exécuté par js/boot.js une fois le SDK Playgama initialisé -->
+<script type="text/plain" id="gameCode">
 'use strict';
 /* =========================================================
    SUN PILOT · NEON SKIES
@@ -582,10 +508,8 @@ const lerp = (a,b,t)=>a+(b-a)*t;
 const pick = arr=>arr[(Math.random()*arr.length)|0];
 function weighted(list){ let s=0; for(const [,w] of list) s+=w; let r=Math.random()*s;
   for(const [k,w] of list){ if((r-=w)<=0) return k; } return list[0][0]; }
-const store = {
-  get(k,d){ try{ const v=localStorage.getItem(k); return v===null?d:v; }catch(e){ return d; } },
-  set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
-};
+// Sauvegarde : uniquement via le SDK Playgama (bridge.storage, voir js/playgama.js)
+const store = PG.store;
 const $ = id=>document.getElementById(id);
 
 /* =========================================================
@@ -697,20 +621,7 @@ const D = ()=>DIFFICULTIES[diffId];
 // Pilote actif (appareil partagé) : chaque joueur a ses propres records locaux
 // Échelle des scores v2 (17/11/2026) : Débutant ×0,3 (au lieu de ×1), Pro ×5 (au lieu de ×3).
 // Les records locaux de chaque pilote sont convertis une seule fois, comme ceux du classement en ligne.
-(function migrateScoresV2(){
-  try{
-    if(localStorage.getItem('sp_score_version')==='2') return;
-    const F={beginner:0.3, pro:5/3};
-    Object.keys(localStorage).forEach(k=>{
-      const m=/^sp_best_(beginner|pro)(__.+)?$/.exec(k);
-      if(m){ const v=parseInt(localStorage.getItem(k),10)||0; localStorage.setItem(k,String(Math.round(v*F[m[1]]))); }
-      if(/^sp_online_best(__.+)?$/.test(k)) localStorage.removeItem(k);   // relu depuis le serveur au prochain record
-    });
-    localStorage.setItem('sp_score_version','2');
-  }catch(e){}
-})();
-let pilotId = (()=>{ try{ return JSON.parse(localStorage.getItem('sp_active_profile'))||'p0'; }catch(e){ return 'p0'; } })();
-let pilotName = '';
+const pilotId='p0';   // un seul joueur par appareil (plus de profils Firebase)
 const bestKey=(mode,pid=pilotId)=>pid==='p0'?'sp_best_'+mode:'sp_best_'+mode+'__'+pid;
 const bests = {};
 function loadBests(){
@@ -727,7 +638,8 @@ let seenTips = {}; try{ seenTips = JSON.parse(store.get('sp_tips','{}'))||{}; }c
    ========================================================= */
 const Sound = (()=>{
   let ac=null, master, sfx, music, noiseBuf, comp;
-  let muted = store.get('sp_muted','0')==='1';
+  let muted = store.get('sp_muted','0')==='1', platformAudio = true;
+  const gainNow = ()=> (muted||!platformAudio) ? 0 : 0.8;
   let musicOn=false, nextNote=0, step=0, timer=null;
 
   function init(){
@@ -735,7 +647,7 @@ const Sound = (()=>{
     const AC = window.AudioContext||window.webkitAudioContext; if(!AC) return;
     ac = new AC();
     comp = ac.createDynamicsCompressor();
-    master = ac.createGain(); master.gain.value = muted?0:0.8;
+    master = ac.createGain(); master.gain.value = gainNow();
     comp.connect(master); master.connect(ac.destination);
     sfx = ac.createGain(); sfx.gain.value=0.9; sfx.connect(comp);
     music = ac.createGain(); music.gain.value=0; music.connect(comp);
@@ -799,7 +711,8 @@ const Sound = (()=>{
   return {
     init, startMusic, stopMusic,
     isMuted:()=>muted,
-    toggleMute(){ muted=!muted; store.set('sp_muted',muted?'1':'0'); if(master) master.gain.value=muted?0:0.8; return muted; },
+    toggleMute(){ muted=!muted; store.set('sp_muted',muted?'1':'0'); if(master) master.gain.value=gainNow(); return muted; },
+    setPlatformAudio(on){ platformAudio=on!==false; if(master) master.gain.value=gainNow(); },
     flap(){ noise(0.16,0.10,'bandpass',900,300); },
     coin(c=0){ const m=1+Math.min(c,10)*0.045; tone(988*m,0.07,'square',0.09); tone(1319*m,0.14,'square',0.09,ac?ac.currentTime+0.06:null); },
     power(){ if(!ac) return; [523,659,784,1047,1319].forEach((f,i)=>tone(f,0.16,'triangle',0.18,ac.currentTime+i*0.06)); },
@@ -1613,20 +1526,13 @@ function closeSettings(){
   if(settingsResume){ settingsResume=false; resume(); }
 }
 const settingsOpen=()=>!$('settings').classList.contains('hidden');
-// Une fenêtre modale (classement, identité) est ouverte : le jeu ignore clavier et tactile
+// Une fenêtre modale (classement, quiz) est ouverte : le jeu ignore clavier et tactile
 const modalOpen=()=>document.body.classList.contains('modal-open');
-// Pseudo obligatoire : aucune partie ne démarre sans identité validée par Firebase
-const hasPilot=()=>!!(window.SunPilotIdentity&&window.SunPilotIdentity.getPseudo());
 
 /* =========================================================
    CYCLE DE PARTIE
    ========================================================= */
 function startGame(){
-  if(!hasPilot()){
-    if(window.SunPilotIdentity) window.SunPilotIdentity.requirePseudo();
-    else showBanner(location.protocol==='file:'?'👤 JEU EN LIGNE UNIQUEMENT':'⏳ CONNEXION EN COURS…');
-    return;
-  }
   Sound.init(); Sound.startMusic();
   const d=D();
   state='play'; holding=false;
@@ -2099,24 +2005,6 @@ function drawAids(){
   }
 }
 
-/* Étiquette néon avec le pseudo du pilote, au-dessus de la montgolfière */
-function drawPilotTag(x,y,alpha){
-  if(!pilotName) return;
-  ctx.save();
-  ctx.font='900 13px Orbitron, "Segoe UI", sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
-  const label='👤 '+pilotName, w=ctx.measureText(label).width+18, h=22;
-  const tx=clamp(x,w/2+6,W-w/2-6), ty=Math.max(y,h/2+4);
-  ctx.globalAlpha=alpha*0.9;
-  ctx.fillStyle='rgba(8,3,22,.72)'; rr(ctx,tx-w/2,ty-h/2,w,h,h/2); ctx.fill();
-  ctx.strokeStyle='#00f0ff'; ctx.lineWidth=1.5; ctx.stroke();
-  ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=alpha*0.35;
-  ctx.drawImage(glow('#00f0ff'),tx-w/2-10,ty-h,w+20,h*2);
-  ctx.globalCompositeOperation='source-over'; ctx.globalAlpha=alpha;
-  ctx.fillStyle='#fff'; ctx.shadowColor='#ff2fd0'; ctx.shadowBlur=8;
-  ctx.fillText(label,tx,ty+1);
-  ctx.restore();
-}
-
 function render(){
   ctx.setTransform(DPR*SCALE,0,0,DPR*SCALE,0,0);
   ctx.fillStyle='#05010c'; ctx.fillRect(-60,-60,W+120,H+120);
@@ -2153,7 +2041,6 @@ function render(){
     if(state!=='dying') drawPlayerFx();
     const a=(P.invuln>0&&P.turbo<=0&&Math.sin(time*30)<0)?0.4:1;
     drawHero(P.x,P.y,PS,state==='dying'?P.rot:P.tilt+Math.sin(time*1.5)*0.03,time,P.flame>0||P.turbo>0,a);
-    if(state!=='dying') drawPilotTag(P.x,P.y-62*PS-16,a);
   }
 
   // particules (confettis normaux, puis lumières additives)
@@ -2195,7 +2082,6 @@ function updateHud(force){
   setText('score',String(score)); setText('coins',String(coinsCount));
   setText('combo',combo>=5?'COMBO x'+Math.min(1+Math.floor(combo/5),4):'');
   setText('bestHud',String(Math.max(bests[creditedId()],score)));
-  setText('hudRecord',String(Math.max(bests[creditedId()],score)));
   setText('speedHud','x'+(speed/CFG.baseSpeed).toFixed(1)); setText('levelHud',String(level));
   for(const k of ['shield','magnet','turbo']){
     const el=$('pw-'+k), on=P[k]>0;
@@ -2224,7 +2110,7 @@ window.addEventListener('keydown',e=>{
   // Touches 1, 2, 3… : choix direct de la difficulté (fonctionne aussi en jeu)
   const n=/^(Digit|Numpad)(\d)$/.exec(k);
   if(n){ const d=DIFF_LIST[+n[2]-1]; if(d){ Sound.init(); setDifficulty(d.id); } return; }
-  if(settingsOpen()){ if(k==='Escape'||k==='Enter'){ e.preventDefault(); closeSettings(); } return; }
+  if(settingsOpen()){ if(k==='Enter'){ e.preventDefault(); closeSettings(); } return; }
   if(k==='KeyO'){ openSettings(); return; }
   if(k==='KeyL'&&(state==='menu'||state==='over')&&PG.lbVisible()){ openLeaderboard(); return; }
   if(k==='Space'||k==='ArrowUp'||k==='KeyW'||k==='Enter'){
@@ -2233,7 +2119,7 @@ window.addEventListener('keydown',e=>{
     else if(state==='menu') playPressed();
     else if(state==='over'&&canRestart) startGame();
     else if(state==='paused') resume();
-  } else if(k==='KeyP'||k==='Escape'){ state==='play'?pause():resume(); }
+  } else if(k==='KeyP'){ state==='play'?pause():resume(); }
   else if(k==='KeyM') toggleMute();
 });
 window.addEventListener('keyup',e=>{ if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW') release(); });
@@ -2244,30 +2130,7 @@ $('btnMute').textContent=Sound.isMuted()?'🔇':'🔊';
 $('btnMute').addEventListener('click',toggleMute);
 $('btnPlay').addEventListener('click',playPressed);
 $('btnReplay').addEventListener('click',()=>{ if(canRestart) startGame(); });
-// Plusieurs joueurs sur l'appareil : on demande « qui pilote ? » avant de décoller
-function playPressed(){
-  if(window.SunPilotPilots && window.SunPilotPilots.count()>1){ Sound.init(); window.SunPilotPilots.open('play',startGame); }
-  else startGame();
-}
-function openPilots(purpose,cb){
-  Sound.init();
-  if(window.SunPilotPilots) window.SunPilotPilots.open(purpose,cb);
-  else showBanner(location.protocol==='file:'?'👤 JEU EN LIGNE UNIQUEMENT':'⏳ CONNEXION EN COURS…');
-}
-$('btnNextPilot').addEventListener('click',()=>{ if(canRestart) openPilots('play',startGame); });
-$('btnPilots').addEventListener('click',()=>openPilots('manage'));
-$('btnManagePilots').addEventListener('click',()=>{
-  // Pas de changement de pilote pendant une partie en cours
-  if(state==='play'||state==='paused'||state==='dying'){ showBanner('👥 TERMINE LA PARTIE D\'ABORD'); return; }
-  closeSettings(); openPilots('manage');
-});
-// Changement de pilote : ses records et son pseudo remplacent ceux du précédent
-window.addEventListener('sunpilot:identity',e=>{
-  const d=e.detail||{};
-  if(d.profileId && d.profileId!==pilotId){ pilotId=d.profileId; loadBests(); }
-  pilotName=d.pseudo||'';
-  renderDiffUI(); hudCache.bestHud=null; updateHud(true);
-});
+function playPressed(){ startGame(); }
 $('btnPause').addEventListener('click',()=>state==='play'?pause():resume());
 $('btnResume').addEventListener('click',resume);
 $('btnSettings').addEventListener('click',()=>settingsOpen()?closeSettings():openSettings());
@@ -2339,23 +2202,14 @@ $('btnLeaderboard2').addEventListener('click',openLeaderboard);
 PG.init().then(()=>{ const v=PG.lbVisible(); $('btnLeaderboard').classList.toggle('hidden',!v); $('btnLeaderboard2').classList.toggle('hidden',!v); });
 
 /* =========================================================
-   PONT VERS LES MODULES (pilotes)
-   Le jeu reste 100 % jouable si Firebase est absent.
+   PLATEFORME PLAYGAMA : pause, son, chargement terminé
    ========================================================= */
-window.SunPilot = {
-  DIFF_LIST, DIFFICULTIES, fmtMul,
-  getDiff: ()=>diffId,
-  getLocalBests: ()=>({...bests}),
-  isPlaying: ()=>state==='play'||state==='dying'||state==='quiz',
-};
-// Modules Firebase introuvables (fichier ouvert en local, réseau coupé…) : le jeu reste verrouillé
-function spModuleFailed(){
-  const b=$('btnPlay'); b.disabled=true;
-  b.textContent=location.protocol==='file:'?'👤 JEU EN LIGNE UNIQUEMENT':'⚠ CONNEXION IMPOSSIBLE';
-}
-if(location.protocol==='file:') setTimeout(()=>{ if(!window.SunPilotIdentity) spModuleFailed(); },1500);
+// La plateforme met le jeu en pause (onglet caché, pub, menu du portail)
+PG.onPause(p=>{ if(p){ pause(true); Sound.stopMusic(); } else if(state==='paused' && $('pauseScreen').classList.contains('hidden')) resume(); });
+// La plateforme coupe / rétablit le son
+PG.onAudio(on=>Sound.setPlatformAudio(on));
+Sound.setPlatformAudio(PG.audioAllowed);
 </script>
-<!-- Firebase : identité du pilote + classement mondial (modules ES) -->
-<script type="module" src="js/main.js" onerror="spModuleFailed()"></script>
+<script src="js/boot.js"></script>
 </body>
 </html>
