@@ -567,7 +567,7 @@ body:not(.touch) .touch-only{display:none!important}
           <div class="sc-it"><span class="lbl" data-i18n="sc.powers"></span><b id="scPowers">—</b></div>
         </div>
         <ol class="sc-steps">
-          <li><svg class="ic"><use href="#i-video"/></svg><span data-i18n="sc.step1"></span></li>
+          <li id="scStep1"><svg class="ic"><use href="#i-video"/></svg><span data-i18n="sc.step1"></span></li>
           <li><svg class="ic"><use href="#i-grid"/></svg><span id="scStep2"></span></li>
           <li><svg class="ic"><use href="#i-replay"/></svg><span data-i18n="sc.step3"></span></li>
         </ol>
@@ -1752,9 +1752,13 @@ const SecondChance=(()=>{
     const pw=['shield','magnet','turbo'].filter(k=>snap&&snap[k]>0.3);
     $('scPowers').innerHTML=pw.length?pw.map(k=>`<span style="color:${PCOL[k]}">${ico(k==='turbo'?'bolt':k)}</span>`).join(''):'—';
     $('scStep2').textContent=I18N.t('sc.step2',{n:cfg().target});
-    const ok=PG.rewardedSupported()&&!adUsed;
-    $('scAd').disabled=!ok;
-    $('scAdSub').textContent=adUsed?I18N.t('sc.adUsed'):(PG.rewardedSupported()?I18N.t('sc.adSub'):I18N.t('sc.adNone'));
+    // Sans régie pub (site web, test local) : le défi se joue directement, sans pub
+    const withAd=PG.rewardedSupported();
+    $('scAd').disabled=adUsed;
+    $('scAd').querySelector('b').textContent=I18N.t(withAd?'sc.ad':'sc.play');
+    $('scAd').querySelector('use').setAttribute('href',withAd?'#i-video':'#i-grid');
+    $('scStep1').classList.toggle('hidden',!withAd);
+    $('scAdSub').textContent=adUsed?I18N.t('sc.adUsed'):I18N.t(withAd?'sc.adSub':'sc.playSub');
     const m=$('scMsg'); m.className='qz-res'; m.textContent='';
     el.classList.remove('hidden','closing'); void el.offsetWidth; el.classList.add('open');
     document.body.classList.add('modal-open');
@@ -1762,7 +1766,10 @@ const SecondChance=(()=>{
     setTimeout(()=>{ const f=$('scOffer').querySelector('button:not(:disabled)'); if(f) f.focus({preventScroll:true}); },400);
   }
   function pickAd(){
-    if(mode!=='offer'||busy||adUsed||!PG.rewardedSupported()) return;
+    if(mode!=='offer'||busy||adUsed) return;
+    if(!PG.rewardedSupported()){               // plateforme sans pub : défi direct (une fois par partie)
+      adUsed=true; token=newToken(); tokenRun=runId; startPuzzle(token); return;
+    }
     busy=true; $('scAd').disabled=true; $('scAdSub').textContent=I18N.t('sc.adLoading');
     Sound.stopMusic(); Sound.setAdAudio(false);
     const run=runId;
@@ -1834,7 +1841,7 @@ const SecondChance=(()=>{
     if(c[2]==='1') pickAd(); else pickNo();
   },true);
   return { open, closeNow, pause(){ if(mode==='puzzle') BlockPuzzle.pause(); }, resume(){ if(mode==='puzzle') BlockPuzzle.resume(); },
-    available:()=>PG.rewardedSupported()&&!adUsed };
+    available:()=>!adUsed };
 })();
 
 // Défi gagné : retour exactement à l'endroit du choc, avec score, CatJer, niveau et bonus actifs
