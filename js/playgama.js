@@ -96,7 +96,7 @@ window.PG = (() => {
    *  'rewarded' : vue jusqu'au bout (SEUL cas où la récompense est accordée)
    *  'skipped'  : fermée avant la fin par le joueur
    *  'failed'   : pas de pub disponible, erreur, ou aucune réponse de la plateforme
-   *  Ne reste jamais bloquée : sans ouverture de la pub en 10 s → 'failed'. */
+   *  Ne reste jamais bloquée : sans ouverture de la pub en 4 s → 'failed'. */
   let rewardedBusy = false;
   function rewardedResult(placement) {
     return new Promise((resolve) => {
@@ -114,7 +114,7 @@ window.PG = (() => {
         if (st === 'closed') fin(got ? 'rewarded' : 'skipped');
         if (st === 'failed') fin(got ? 'rewarded' : 'failed');
       };
-      const t = setTimeout(() => { if (!opened) fin(got ? 'rewarded' : 'failed'); }, 10000);
+      const t = setTimeout(() => { if (!opened) fin(got ? 'rewarded' : 'failed'); }, 4000);
       try { b.advertisement.on(b.EVENT_NAME.REWARDED_STATE_CHANGED, onState); b.advertisement.showRewarded(placement); } catch (e) { fin('failed'); }
     });
   }
