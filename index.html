@@ -368,6 +368,25 @@ button.pilot small{font-family:var(--fh);font-size:10px;letter-spacing:1px;color
 .st-grid .v{font-size:18px}
 @media (max-height:560px){ .sc-win.playing{height:100%;max-width:820px} .bp-help,.sc-sub{display:none} .sc-steps li{padding:6px 4px;font-size:12px} .sc-recap{margin-top:6px} .sc-it{padding:5px 4px} }
 
+/* ---------- Boutons de pub récompensée (bonus de départ, doubler les CatJer) ---------- */
+.btn-ad{display:flex;align-items:center;gap:10px;margin:10px auto 0;padding:9px 16px;border-radius:10px;cursor:pointer;text-align:left;color:#fff;font-family:var(--fb);
+  background:linear-gradient(135deg,rgba(255,157,0,.16),rgba(255,47,208,.14));border:1px solid rgba(255,194,26,.75);box-shadow:0 0 14px rgba(255,194,26,.35);
+  transition:transform .12s,box-shadow .2s;animation:adGlow 2.4s ease-in-out infinite}
+.btn-ad .ic{width:26px;height:26px;color:var(--gold)}
+.btn-ad b{display:block;font-family:var(--fh);font-size:13px;letter-spacing:1px;color:#ffe9a6;text-shadow:0 0 8px rgba(255,194,26,.7)}
+.btn-ad small{display:block;font-size:13px;color:#e6dcff;margin-top:2px}
+.btn-ad:hover:not(:disabled){transform:translateY(-2px) scale(1.02)}
+.btn-ad:active:not(:disabled){transform:scale(.97)}
+.btn-ad:disabled{opacity:.5;cursor:default;animation:none}
+.btn-ad.done{border-color:#39ff88;box-shadow:0 0 16px rgba(57,255,136,.5);animation:none}
+.btn-ad.done .ic,.btn-ad.done b{color:#c9ffe0}
+@keyframes adGlow{0%,100%{box-shadow:0 0 10px rgba(255,194,26,.3)}50%{box-shadow:0 0 22px rgba(255,194,26,.65)}}
+.wallet{margin-top:6px;font-family:var(--fh);font-size:12px;letter-spacing:2px;color:#d9c8ff;display:flex;align-items:center;justify-content:center;gap:6px}
+.wallet b{color:var(--gold);text-shadow:0 0 8px var(--gold)}
+.wallet b.bump{animation:walletBump .6s ease-out}
+@keyframes walletBump{0%{transform:scale(1)}30%{transform:scale(1.5);color:#fff}100%{transform:scale(1)}}
+@media (max-height:520px) and (orientation:landscape){ #menu .btn-ad{display:none} .btn-ad{margin-top:6px;padding:6px 12px} .btn-ad small{display:none} }
+
 /* ---------- Icônes SVG ---------- */
 .ic{width:1.15em;height:1.15em;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .ib .ic{width:22px;height:22px;vertical-align:middle}
@@ -472,7 +491,9 @@ body:not(.touch) .touch-only{display:none!important}
       <div class="diffs" id="diffMenu"></div>
       <div class="ddesc" id="diffDescMenu"></div>
       <div class="best"><span data-i18n="menu.best"></span> <span id="bestMenuLabel"></span> : <b id="bestMenu">0</b></div>
+      <div class="wallet"><svg class="ic coin-ic"><use href="#i-catjer"/></svg> <span data-i18n="wallet"></span> <b id="walletMenu">0</b></div>
       <div class="btnrow"><button class="btn" id="btnPlay"><svg class="ic"><use href="#i-play"/></svg> <span data-i18n="btn.play"></span></button>
+      <button class="btn-ad hidden" data-adbtn="start" id="btnStartBonus"><svg class="ic"><use href="#i-video"/></svg><span><b data-i18n="ad.start"></b><small data-i18n="ad.startSub"></small></span></button>
       <button class="btn2 hidden" id="btnLeaderboard"><svg class="ic"><use href="#i-trophy"/></svg> <span data-i18n="btn.leaderboard"></span></button></div>
       <div class="help kb-only" data-i18n-html="help.desktop"></div>
       <div class="help touch-only" data-i18n-html="help.touch"></div>
@@ -529,8 +550,11 @@ body:not(.touch) .touch-only{display:none!important}
         <div class="stat"><div class="lbl">CATJER</div><div class="v" id="goCoins">0</div></div>
         <div class="stat"><div class="lbl" data-i18n="go.distance"></div><div class="v" id="goDist">0 m</div></div>
       </div>
+      <div class="wallet"><svg class="ic coin-ic"><use href="#i-catjer"/></svg> <span data-i18n="wallet"></span> <b id="walletOver">0</b></div>
+      <button class="btn-ad hidden" id="btnDouble"><svg class="ic"><use href="#i-video"/></svg><span><b id="dblTitle"></b><small id="dblSub"></small></span></button>
       <div class="goonline" id="goOnline"></div>
       <div class="btnrow"><button class="btn" id="btnReplay"><svg class="ic"><use href="#i-replay"/></svg> <span data-i18n="btn.replay"></span></button>
+      <button class="btn-ad hidden" data-adbtn="start" id="btnStartBonus2"><svg class="ic"><use href="#i-video"/></svg><span><b data-i18n="ad.start"></b><small data-i18n="ad.startSub"></small></span></button>
       <button class="btn2 hidden" id="btnLeaderboard2"><svg class="ic"><use href="#i-trophy"/></svg> <span data-i18n="btn.leaderboard"></span></button></div>
       <div class="small kb-only" data-i18n="go.key"></div>
     </div>
@@ -1627,6 +1651,8 @@ function startGame(){
   P.x=clamp(W*0.24,110,320); P.y=H*0.42; P.vy=-150; P.shield=P.magnet=P.turbo=0; P.invuln=1; P.rot=0; P.tilt=0;
   P.pmax={shield:PMAX.shield,magnet:PMAX.magnet,turbo:PMAX.turbo};
   if(d.startShield){ P.shield=P.pmax.shield=PMAX.shield*d.powerDurMul; }      // Débutant : bouclier offert
+  const adBonus=Bonus.takeStart();                                              // pub « bonus de départ » vue jusqu'au bout
+  if(adBonus){ P.shield=P.pmax.shield=Math.max(P.shield,PMAX.shield*1.5); P.magnet=P.pmax.magnet=PMAX.magnet*1.5; }
   spawnAcc=-250; nextSpacing=450; powerAcc=0; nextPower=rand(...d.powerDist)*0.8; lastSafeY=P.y;
   combo=0; comboTimer=0; recordAnnounced=false; newRecord=false; fwCount=0;
   idleTime=0;
@@ -1638,6 +1664,7 @@ function startGame(){
   $('menu').classList.add('hidden'); $('over').classList.add('hidden'); $('pauseScreen').classList.add('hidden');
   $('hud').classList.remove('hidden'); $('btnPause').classList.remove('hidden');
   renderDiffUI(); updateHud(true);
+  if(adBonus){ showBanner(I18N.t('ad.startGo')); Sound.power(); burst(P.x,P.y+20,'#ffc21a',36); }
 }
 function press(){
   if(state!=='play') return;
@@ -1667,7 +1694,8 @@ function gameOver(){
   if(PG.lbVisible()) PG.setScore('best_'+cid, score).then(ok=>{ if(ok&&state==='over') $('goOnline').innerHTML=ico('trophy')+' '+I18N.t('go.sent'); });
   $('over').classList.remove('hidden'); $('hud').classList.add('hidden'); $('btnPause').classList.add('hidden');
   runMinOrder=D().order; renderDiffUI();
-  canRestart=false; setTimeout(()=>{ canRestart=true; },650);
+  canRestart=false; setTimeout(()=>{ if(!Bonus.busy) canRestart=true; },650);
+  Bonus.onGameOver(coinsCount);
 }
 function pause(silent){ if(state!=='play') return; state='paused'; holding=false; Sound.stopMusic(); if(!silent) $('pauseScreen').classList.remove('hidden'); }
 function resume(){ if(state!=='paused'||Ads.showing) return; state='play'; Sound.init(); Sound.startMusic(); $('pauseScreen').classList.add('hidden'); last=performance.now(); }
@@ -1954,7 +1982,70 @@ const Ads = (() => {
   }
   return { beforeRestart, get showing(){ return showing; } };
 })();
-function replay(){ if(state==='over'&&canRestart&&!Ads.showing) Ads.beforeRestart(startGame); }
+function replay(){ if(state==='over'&&canRestart&&!Ads.showing&&!Bonus.busy) Ads.beforeRestart(startGame); }
+
+/* =========================================================
+   PUBS RÉCOMPENSÉES BONUS (boutons facultatifs, règles 2.2.1 à 2.2.5)
+   ---------------------------------------------------------
+   • « Bonus de départ » (emplacement start_bonus) : au menu et
+     sur l'écran de fin. Pub vue jusqu'au bout → la partie démarre
+     avec un bouclier et un aimant.
+   • « Doubler les CatJer » (emplacement double_coins) : une fois
+     par écran de fin. Pub vue jusqu'au bout → les CatJer de la
+     partie sont ajoutés une 2e fois à la réserve.
+   Récompense accordée UNIQUEMENT à l'état « rewarded ». Pub
+   annulée ou en échec : rien n'est donné, le jeu continue.
+   Boutons masqués là où il n'y a pas de pub (site web).
+   ========================================================= */
+let wallet=parseInt(store.get('sp_wallet','0'),10)||0;
+function renderWallet(bump){
+  for(const id of ['walletMenu','walletOver']){ const el=$(id); el.textContent=fmtNum(wallet); if(bump){ el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); } }
+}
+renderWallet();
+const Bonus=(()=>{
+  let busy=false, startPending=false, doubled=false, lastRunCoins=0;
+  const btnsStart=()=>document.querySelectorAll('[data-adbtn="start"]');
+  function refresh(){
+    const ok=PG.rewardedSupported();
+    btnsStart().forEach(b=>{ b.classList.toggle('hidden',!ok); b.disabled=busy; });
+    const d=$('btnDouble');
+    d.classList.toggle('hidden',!ok||lastRunCoins<=0);
+    d.disabled=busy||doubled; d.classList.toggle('done',doubled);
+    $('dblTitle').textContent=doubled?I18N.t('ad.doubled'):I18N.t('ad.double');
+    $('dblSub').textContent=doubled?I18N.t('ad.doubledSub',{n:fmtNum(lastRunCoins)}):I18N.t('ad.doubleSub',{n:fmtNum(lastRunCoins)});
+  }
+  function show(placement){
+    busy=true; refresh(); canRestart=false; Sound.stopMusic(); Sound.setAdAudio(false);
+    return PG.rewarded(placement).then(ok=>{ busy=false; Sound.setAdAudio(true); if(state==='over') canRestart=true; if(ok) Stats.add('ads'); refresh(); return ok; });
+  }
+  function start(){
+    if(busy||!PG.rewardedSupported()||!(state==='menu'||state==='over')) return;
+    show('start_bonus').then(ok=>{
+      if(!ok){ showBanner(I18N.t('ad.none')); return; }
+      if(state==='menu'||state==='over'){ startPending=true; startGame(); }   // pub tout juste vue : pas d'interstitiel en plus
+    });
+  }
+  function double(){
+    if(busy||doubled||lastRunCoins<=0||state!=='over'||!PG.rewardedSupported()) return;
+    const run=runId;
+    show('double_coins').then(ok=>{
+      if(!ok||doubled||run!==runId){ if(!ok) showBanner(I18N.t('ad.none')); return; }
+      doubled=true; wallet+=lastRunCoins; store.set('sp_wallet',String(wallet));
+      $('goCoins').textContent=fmtNum(lastRunCoins*2);
+      renderWallet(true); Sound.sfx('blue',0.8); refresh();
+    });
+  }
+  btnsStart().forEach(b=>b.addEventListener('click',start));
+  $('btnDouble').addEventListener('click',double);
+  refresh();
+  return {
+    get busy(){ return busy; },
+    refresh,
+    onGameOver(coins){ doubled=false; lastRunCoins=coins; wallet+=coins; store.set('sp_wallet',String(wallet)); renderWallet(coins>0); refresh(); },
+    // Appelé par startGame : bouclier + aimant si la pub du bonus de départ a été vue
+    takeStart(){ const v=startPending; startPending=false; return v; },
+  };
+})();
 
 function updatePlay(dt){
   const d=D();
@@ -2319,7 +2410,7 @@ muteIcon();
 $('btnMute').addEventListener('click',toggleMute);
 $('btnPlay').addEventListener('click',playPressed);
 $('btnReplay').addEventListener('click',replay);
-function playPressed(){ startGame(); }
+function playPressed(){ if(Bonus.busy) return; startGame(); }
 $('btnPause').addEventListener('click',()=>state==='play'?pause():resume());
 $('btnResume').addEventListener('click',resume);
 $('btnSettings').addEventListener('click',()=>settingsOpen()?closeSettings():openSettings());

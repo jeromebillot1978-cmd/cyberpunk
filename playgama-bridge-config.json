@@ -34,6 +34,12 @@
             "placements": [
                 {
                     "id": "continue"
+                },
+                {
+                    "id": "start_bonus"
+                },
+                {
+                    "id": "double_coins"
                 }
             ]
         }
