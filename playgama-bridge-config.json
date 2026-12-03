@@ -2,26 +2,39 @@
     "saas": {
         "publicToken": "cmx6m2h8m04v7hi0g5nqr3rt2",
         "leaderboards": {
-            "platforms": ["playgama", "qa_tool"]
+            "platforms": [
+                "playgama",
+                "qa_tool"
+            ]
         }
     },
     "leaderboards": [
-        { "id": "best_intermediate", "isMain": true },
-        { "id": "best_beginner" },
-        { "id": "best_pro" }
+        {
+            "id": "best_intermediate",
+            "isMain": true
+        },
+        {
+            "id": "best_beginner"
+        },
+        {
+            "id": "best_pro"
+        }
     ],
     "advertisement": {
         "interstitial": {
-            "placementFallback": "pause",
+            "placementFallback": "restart",
             "placements": [
-                { "id": "pause" },
-                { "id": "malus" }
+                {
+                    "id": "restart"
+                }
             ]
         },
         "rewarded": {
             "placementFallback": "continue",
             "placements": [
-                { "id": "continue" }
+                {
+                    "id": "continue"
+                }
             ]
         }
     }

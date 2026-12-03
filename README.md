@@ -9,7 +9,9 @@ Toutes les fonctions de plateforme passent par le **Playgama Bridge SDK**.
 index.html                    ← le jeu (HTML, CSS et code du jeu)
 js/playgama.js                ← couche Playgama : init SDK, sauvegarde, classements, publicités, pause, son
 js/boot.js                    ← démarrage : SDK initialisé → jeu exécuté → game_ready
-js/quiz-questions.js          ← questions de la seconde chance
+js/i18n.js                    ← textes anglais (par défaut) et français, langue lue via le Bridge
+js/quiz-questions.js          ← questions de la seconde chance (anglais + français)
+audio/                        ← musique et bruitages (mp3, licence CC0, voir audio/CREDITS.txt)
 playgama-bridge-config.json   ← configuration du Bridge (classements, emplacements de pub)
 fonts/                        ← polices Orbitron et Rajdhani embarquées (licence OFL)
 ```
@@ -21,8 +23,10 @@ fonts/                        ← polices Orbitron et Rajdhani embarquées (lice
 | Initialisation | `bridge.initialize()` avant le jeu, progression de chargement, puis `game_ready` |
 | Sauvegarde | `bridge.storage` uniquement (difficulté, records, son, astuces vues) |
 | Classements | Bridge SaaS : `best_beginner`, `best_intermediate` (principal), `best_pro` — score envoyé à chaque fin de partie |
-| Pub récompensée | emplacement `continue` : continuer après une défaite (proposé à chaque défaite) |
-| Interstitiel de malus | emplacement `malus` : après une pièce rouge, à la prochaine pause ou fin de partie, jamais en pleine action, 3 min minimum entre deux |
+| Seconde chance | à chaque défaite : question de culture générale ; pub récompensée (emplacement `continue`) **une seule fois par partie** (règle 2.2.4) |
+| Interstitiel | emplacement `restart` : demandé à chaque « Rejouer » ; la fréquence est décidée par le Bridge |
+| Langue | anglais par défaut, français si `platform.language` = fr (jamais la langue du navigateur) |
+| Appareil | `device.type` : indications clavier masquées sur mobile/tablette, indications tactiles masquées sur ordinateur |
 | Pause / son | événements `PAUSE_STATE_CHANGED` et `AUDIO_STATE_CHANGED` respectés |
 
 Hors Playgama (ouverture locale, Vercel), le Bridge fournit une plateforme de test :

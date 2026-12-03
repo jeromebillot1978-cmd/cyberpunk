@@ -112,7 +112,7 @@ window.PG = (() => {
     get paused() { return paused; },
     get audioAllowed() { return audioOn; },
     isTouch() { try { const t = ready && B().device.type; return t === 'mobile' || t === 'tablet'; } catch (e) { return false; } },
-    language() { return (ready && B().platform.language) || 'fr'; },
+    language() { try { return (ready && B().platform.language) || 'en'; } catch (e) { return 'en'; } },
     progress(p) { if (ready) try { B().setGameLoadingProgress(Math.max(0, Math.min(100, Math.round(p)))); } catch (e) {} },
     gameReady() { if (ready) try { B().platform.sendMessage('game_ready'); } catch (e) {} },
     message(m) { if (ready) try { B().platform.sendMessage(m); } catch (e) {} },
