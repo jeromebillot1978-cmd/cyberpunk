@@ -18,7 +18,7 @@ window.PG = (() => {
   const pauseFns = [], audioFns = [];
 
   // Clés sauvegardées (lues en une fois au démarrage, écrites groupées)
-  const KEYS = ['sp_diff', 'sp_best_beginner', 'sp_best_intermediate', 'sp_best_pro', 'sp_best', 'sp_tips', 'sp_muted', 'sp_quiz_seen'];
+  const KEYS = ['sp_diff', 'sp_best_beginner', 'sp_best_intermediate', 'sp_best_pro', 'sp_best', 'sp_tips', 'sp_muted', 'sp_stats'];
   const cache = {}, dirty = new Set();
   let flushTimer = null;
 

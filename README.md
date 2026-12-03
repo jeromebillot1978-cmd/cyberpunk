@@ -10,7 +10,7 @@ index.html                    ← le jeu (HTML, CSS et code du jeu)
 js/playgama.js                ← couche Playgama : init SDK, sauvegarde, classements, publicités, pause, son
 js/boot.js                    ← démarrage : SDK initialisé → jeu exécuté → game_ready
 js/i18n.js                    ← textes anglais (par défaut) et français, langue lue via le Bridge
-js/quiz-questions.js          ← questions de la seconde chance (anglais + français)
+js/block-puzzle.js            ← mini-jeu Block Puzzle de la seconde chance
 audio/                        ← musique et bruitages (mp3, licence CC0, voir audio/CREDITS.txt)
 playgama-bridge-config.json   ← configuration du Bridge (classements, emplacements de pub)
 fonts/                        ← polices Orbitron et Rajdhani embarquées (licence OFL)
@@ -23,7 +23,9 @@ fonts/                        ← polices Orbitron et Rajdhani embarquées (lice
 | Initialisation | `bridge.initialize()` avant le jeu, progression de chargement, puis `game_ready` |
 | Sauvegarde | `bridge.storage` uniquement (difficulté, records, son, astuces vues) |
 | Classements | Bridge SaaS : `best_beginner`, `best_intermediate` (principal), `best_pro` — score envoyé à chaque fin de partie |
-| Seconde chance | à chaque défaite : question de culture générale ; pub récompensée (emplacement `continue`) **une seule fois par partie** (règle 2.2.4) |
+| Seconde chance | à chaque défaite, fenêtre « Seconde chance » : pub récompensée (emplacement `continue`, **une fois par partie**, règle 2.2.4) → défi Block Puzzle à gagner → reprise exacte de la partie (score, CatJer, niveau, bonus actifs, position) |
+| Anti-triche | jeton à usage unique créé seulement à l'état `rewarded`, victoire du puzzle vérifiée par rejeu des coups, statistiques signées dans `bridge.storage` |
+| Statistiques | Paramètres : secondes chances obtenues, taux de victoire au Block Puzzle, pubs regardées |
 | Interstitiel | emplacement `restart` : demandé à chaque « Rejouer » ; la fréquence est décidée par le Bridge |
 | Langue | anglais par défaut, français si `platform.language` = fr (jamais la langue du navigateur) |
 | Appareil | `device.type` : indications clavier masquées sur mobile/tablette, indications tactiles masquées sur ordinateur |
