@@ -41,7 +41,8 @@
                 {
                     "id": "double_coins"
                 }
-            ]
+            ],
+            "preloadOnStart": "continue"
         }
     }
 }

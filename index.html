@@ -1756,7 +1756,7 @@ function takeSnapshot(){
 
 const SecondChance=(()=>{
   const el=$('sc');
-  let mode='offer', busy=false, token=null, tokenRun=-1, timer=null;
+  let mode='offer', busy=false, token=null, tokenRun=-1, timer=null, noAd=false;
   const rnd=()=>{ const a=new Uint32Array(4); (window.crypto||window.msCrypto).getRandomValues(a); return a; };
   const newToken=()=>Array.from(rnd(),x=>x.toString(16).padStart(8,'0')).join('');
   const cfg=()=>({beginner:{target:4,assist:0.7},intermediate:{target:5,assist:0.6},pro:{target:6,assist:0.45}}[creditedId()]||{target:5,assist:0.6});
@@ -1772,7 +1772,7 @@ const SecondChance=(()=>{
     el.querySelector('.sc-win').classList.toggle('playing',v==='puzzle');
   }
   function open(){
-    state='quiz'; holding=false; busy=false; token=null; view('offer');
+    state='quiz'; holding=false; busy=false; token=null; noAd=false; view('offer');
     updateLifeHud(0); hideTip(); $('btnPause').classList.add('hidden');
     $('scTitle').textContent=I18N.t('sc.title');
     // Ce que le joueur récupère
@@ -1795,19 +1795,24 @@ const SecondChance=(()=>{
   }
   function pickAd(){
     if(mode!=='offer'||busy||adUsed) return;
-    if(!PG.rewardedSupported()){               // plateforme sans pub : défi direct (une fois par partie)
+    if(!PG.rewardedSupported()||noAd){          // pas de pub possible (site web, aucune pub disponible) : défi direct, une fois par partie
       adUsed=true; token=newToken(); tokenRun=runId; startPuzzle(token); return;
     }
     busy=true; $('scAd').disabled=true; $('scAdSub').textContent=I18N.t('sc.adLoading');
     Sound.stopMusic(); Sound.setAdAudio(false);
     const run=runId;
-    PG.rewarded('continue').then(ok=>{
+    PG.rewardedResult('continue').then(r=>{
       busy=false; Sound.setAdAudio(true);
       if(state!=='quiz'||mode!=='offer'||run!==runId) return;
-      if(ok){                                   // état « rewarded » atteint : pub vue jusqu'au bout
+      if(r==='rewarded'){                       // état « rewarded » atteint : pub vue jusqu'au bout
         adUsed=true; token=newToken(); tokenRun=run; Stats.add('ads');
         startPuzzle(token);
-      } else {
+      } else if(r==='failed'){                  // aucune pub disponible (pas la faute du joueur) : défi offert quand même
+        noAd=true; $('scAd').disabled=false;
+        $('scAd').querySelector('b').textContent=I18N.t('sc.play'); $('scAd').querySelector('use').setAttribute('href','#i-grid');
+        $('scAdSub').textContent=I18N.t('sc.playSub');
+        showMsg('bad',I18N.t('sc.noAd'),I18N.t('sc.noAdSub'));
+      } else {                                  // pub fermée avant la fin : pas de défi, le joueur peut réessayer
         $('scAd').disabled=false; $('scAdSub').textContent=I18N.t('sc.adSub');
         showMsg('bad',I18N.t('sc.noReward'),I18N.t('sc.noRewardSub'));
       }

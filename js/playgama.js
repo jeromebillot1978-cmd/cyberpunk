@@ -92,22 +92,38 @@ window.PG = (() => {
   }
   const rewardedSupported = () => ready && !!B().advertisement.isRewardedSupported;
   /** Vidéo récompensée : résout true uniquement si l'état « rewarded » est atteint. */
-  function rewarded(placement) {
+  /** Vidéo récompensée. Résout :
+   *  'rewarded' : vue jusqu'au bout (SEUL cas où la récompense est accordée)
+   *  'skipped'  : fermée avant la fin par le joueur
+   *  'failed'   : pas de pub disponible, erreur, ou aucune réponse de la plateforme
+   *  Ne reste jamais bloquée : sans ouverture de la pub en 10 s → 'failed'. */
+  let rewardedBusy = false;
+  function rewardedResult(placement) {
     return new Promise((resolve) => {
-      if (!rewardedSupported()) { resolve(false); return; }
-      const b = B(); let ok = false;
-      const onState = (st) => {
-        if (st === 'rewarded') ok = true;
-        if (st === 'closed' || st === 'failed') { try { b.advertisement.off(b.EVENT_NAME.REWARDED_STATE_CHANGED, onState); } catch (e) {} resolve(ok); }
+      if (!rewardedSupported() || rewardedBusy) { resolve('failed'); return; }
+      const b = B(); let got = false, opened = false, done = false;
+      rewardedBusy = true;
+      const fin = (r) => {
+        if (done) return; done = true; rewardedBusy = false; clearTimeout(t);
+        try { b.advertisement.off(b.EVENT_NAME.REWARDED_STATE_CHANGED, onState); } catch (e) {}
+        resolve(r);
       };
-      try { b.advertisement.on(b.EVENT_NAME.REWARDED_STATE_CHANGED, onState); b.advertisement.showRewarded(placement); } catch (e) { resolve(false); }
+      const onState = (st) => {
+        if (st === 'opened') opened = true;
+        if (st === 'rewarded') got = true;
+        if (st === 'closed') fin(got ? 'rewarded' : 'skipped');
+        if (st === 'failed') fin(got ? 'rewarded' : 'failed');
+      };
+      const t = setTimeout(() => { if (!opened) fin(got ? 'rewarded' : 'failed'); }, 10000);
+      try { b.advertisement.on(b.EVENT_NAME.REWARDED_STATE_CHANGED, onState); b.advertisement.showRewarded(placement); } catch (e) { fin('failed'); }
     });
   }
+  const rewarded = (placement) => rewardedResult(placement).then(r => r === 'rewarded');
 
   return {
     init, store, flush,
     lbType, lbVisible, setScore, getEntries, showNativePopup,
-    interstitial, rewarded, rewardedSupported,
+    interstitial, rewarded, rewardedResult, rewardedSupported,
     get ready() { return ready; },
     get paused() { return paused; },
     get audioAllowed() { return audioOn; },
