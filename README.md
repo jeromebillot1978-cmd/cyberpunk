@@ -28,7 +28,9 @@ fonts/                        ← polices Orbitron et Rajdhani embarquées (lice
 | Seconde chance | à chaque défaite, fenêtre « Seconde chance » : mini-jeu à gagner, **sans pub**, à chaque défaite, tiré **au hasard** parmi 12 (2 min max chacun) : Block Puzzle, Neon Hack, Chasse aux drones, Séquence, Mémoire, Dans l'ordre, Esquive, Casse-briques, Empile, Couleurs, Calcul éclair, Nœuds → reprise exacte de la partie (score, CatJer, niveau, bonus actifs, position) |
 | Anti-triche | jeton à usage unique lié à la partie, victoire du mini-jeu vérifiée par rejeu (coups du puzzle, instants des touchers du Neon Hack), statistiques signées dans `bridge.storage` |
 | Statistiques | Paramètres : secondes chances obtenues, taux de victoire aux mini-jeux, pubs regardées |
-| Interstitiel | emplacement `restart` : demandé à chaque « Rejouer » ; la fréquence est décidée par le Bridge |
+| Interstitiels | `restart` : à chaque « Rejouer » ; `challenge` : après un mini-jeu gagné, avant de repartir. Fréquence décidée par le Bridge |
+| Pubs récompensées | `start_bonus` (bouclier + aimant au départ), `double_coins` (doubler les CatJer de la partie), `retry_challenge` (retenter un mini-jeu perdu, une fois par partie) |
+| Tutoriel | tutoriel guidé du mode Débutant joué une seule fois (`sp_tut`), bouton « Revoir le tutoriel » dans les paramètres |
 | Langue | anglais par défaut, français si `platform.language` = fr (jamais la langue du navigateur) |
 | Appareil | `device.type` : indications clavier masquées sur mobile/tablette, indications tactiles masquées sur ordinateur |
 | Pause / son | événements `PAUSE_STATE_CHANGED` et `AUDIO_STATE_CHANGED` respectés |

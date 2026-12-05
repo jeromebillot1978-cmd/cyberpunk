@@ -350,6 +350,8 @@ button.pilot small{font-family:var(--fh);font-size:10px;letter-spacing:1px;color
 .sc-win.playing{max-width:640px;height:min(100%,780px)}
 #scPuzzle,#scHack,#scMini{display:flex;flex-direction:column;flex:1;min-height:0;margin-top:10px}
 #scPuzzle.hidden,#scHack.hidden,#scMini.hidden{display:none!important}
+#scRetry.hidden{display:none!important}
+.sc-retry-txt{margin:12px 0 4px;text-align:center;font-size:16px;line-height:1.35;color:#e6dcff}
 .mg-name{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:6px;font-family:var(--fh);font-size:13px;letter-spacing:2px;color:#fff;text-shadow:0 0 8px var(--pink)}
 .mg-name .ic{width:18px;height:18px;color:var(--cyan)}
 .hk-lives.hidden{display:none}
@@ -538,6 +540,8 @@ body:not(.touch) .touch-only{display:none!important}
       <div class="ddesc" id="diffDescSettings"></div>
       <ul class="dfeat" id="diffFeatures"></ul>
       <div class="note" data-i18n-html="settings.note"></div>
+      <button class="btn2" id="btnTutReset" style="margin:10px auto 0"><svg class="ic"><use href="#i-replay"/></svg> <span data-i18n="set.tutReset"></span></button>
+      <div class="note" id="tutResetMsg" style="min-height:0"></div>
       <div class="sub" style="margin-top:14px"><svg class="ic"><use href="#i-stats"/></svg> <span data-i18n="st.title"></span></div>
       <div class="st-grid">
         <div class="stat"><div class="lbl" data-i18n="st.chances"></div><div class="v" id="stChances">0</div></div>
@@ -622,6 +626,16 @@ body:not(.touch) .touch-only{display:none!important}
         <div class="bp-dots" id="bpDots"></div>
         <canvas id="bpCanvas"></canvas>
         <div class="bp-help" data-i18n="bp.help"></div>
+      </div>
+      <!-- 5. Défi perdu : retenter grâce à une pub récompensée (facultatif) -->
+      <div id="scRetry" class="hidden">
+        <div class="sc-sub" id="scRetryGame"></div>
+        <p class="sc-retry-txt" data-i18n="sc.retryText"></p>
+        <div class="qz-choices">
+          <button type="button" class="qz-choice ad" id="scRetryAd"><kbd class="kb-only">1</kbd><svg class="ic big"><use href="#i-video"/></svg><span><b data-i18n="sc.retryAd"></b><small id="scRetrySub"></small></span></button>
+          <button type="button" class="qz-skip" id="scRetryNo"><kbd class="kb-only">2</kbd> <span data-i18n="sc.retryNo"></span></button>
+        </div>
+        <div class="qz-res" id="scRetryMsg" role="status" aria-live="polite"></div>
       </div>
       <!-- 4. Les 10 autres mini-jeux (js/mini-games.js) -->
       <div id="scMini" class="hidden">
@@ -1588,11 +1602,13 @@ function hideTip(){ $('tip').classList.remove('show'); tipTimer=0; }
 const HINT_KEYS = ['start','gate','drone','holo','wire','car','drones','combo','shield','magnet','turbo'];
 const hintText = k=>I18N.t(k==='start'?'h.start.'+(TOUCH?'touch':'desktop'):'h.'+k);
 const hintsThisRun=new Set();
-// Débutant : chaque nouveauté est expliquée à chaque partie (avec ralenti)
-// Intermédiaire : une seule fois pour toujours. Pro : jamais.
+// Tutoriel guidé déjà terminé une fois ? Il n'est alors plus rejoué (bouton « Revoir le tutoriel » dans les paramètres)
+let tutSeen=store.get('sp_tut','0')==='1';
+// Débutant : tutoriel guidé + chaque nouveauté expliquée à chaque partie (avec ralenti), tant que le tutoriel n'a pas été vu ;
+// ensuite, comme en Intermédiaire, chaque astuce n'apparaît qu'une seule fois pour toujours. Pro : jamais.
 function hint(key){
   const d=D(); if(!HINT_KEYS.includes(key)||d.tutorial==='none'||Tut.step>=0) return;
-  if(d.tutorial==='full'){ if(hintsThisRun.has(key)) return; hintsThisRun.add(key); }
+  if(d.tutorial==='full'&&!tutSeen){ if(hintsThisRun.has(key)) return; hintsThisRun.add(key); }
   else { if(seenTips[key]) return; seenTips[key]=1; store.set('sp_tips',JSON.stringify(seenTips)); }
   showTip(hintText(key), d.tutorial==='full'?3.4:2.4, d.tutorial==='full'?I18N.t('tut.tip'):'');
   if(d.slowmoHints) slowmo=1.3;
@@ -1617,7 +1633,7 @@ function tutUpdate(dt){
   if(idleTime>TUT_IDLE_SKIP){ tutStop(); showTip(I18N.t('tut.skip'),2.6,I18N.t('tut.label',{i:TUT_STEPS.length,n:TUT_STEPS.length})); spawnAcc=nextSpacing*0.4; return; }
   if(TUT_STEPS[Tut.step].done()){
     Sound.level(); Tut.step++; Tut.t=0;
-    if(Tut.step>=TUT_STEPS.length){ Tut.step=-1; showTip(I18N.t('tut.ready'),2.6,I18N.t('tut.done')); spawnAcc=nextSpacing*0.4; }
+    if(Tut.step>=TUT_STEPS.length){ Tut.step=-1; showTip(I18N.t('tut.ready'),2.6,I18N.t('tut.done')); spawnAcc=nextSpacing*0.4; tutSeen=true; store.set('sp_tut','1'); }
     else tutEnter();
   }
 }
@@ -1695,7 +1711,7 @@ function startGame(){
   $('coinMsg').className=''; $('coinMsg').textContent=''; $('score').classList.remove('fx-blue','fx-red');   // pas de message résiduel
   runMinOrder=d.order; bestAtStart=bests[d.id];
   hintsThisRun.clear(); hideTip(); tutStop();
-  if(d.tutorial==='full') tutStart(); else if(d.tutorial==='tips') hint('start');
+  if(d.tutorial==='full'&&!tutSeen) tutStart(); else if(d.tutorial!=='none') hint('start');   // tutoriel guidé : une seule fois
   $('menu').classList.add('hidden'); $('over').classList.add('hidden'); $('pauseScreen').classList.add('hidden');
   $('hud').classList.remove('hidden'); $('btnPause').classList.remove('hidden');
   renderDiffUI(); updateHud(true);
@@ -1832,7 +1848,7 @@ const SecondChance=(()=>{
   }
   function view(v){
     mode=v;
-    $('scOffer').classList.toggle('hidden',v!=='offer'); $('scPuzzle').classList.toggle('hidden',v!=='puzzle'); $('scHack').classList.toggle('hidden',v!=='hack'); $('scMini').classList.toggle('hidden',v!=='mini');
+    $('scOffer').classList.toggle('hidden',v!=='offer'); $('scRetry').classList.toggle('hidden',v!=='retry'); $('scPuzzle').classList.toggle('hidden',v!=='puzzle'); $('scHack').classList.toggle('hidden',v!=='hack'); $('scMini').classList.toggle('hidden',v!=='mini');
     el.querySelector('.sc-win').classList.toggle('playing',v==='puzzle'||v==='hack'||v==='mini');
   }
   function open(){
@@ -1893,8 +1909,7 @@ const SecondChance=(()=>{
     const same=res.seed===exp.seed&&res.target===exp.target&&res.assist===exp.assist&&res.time===exp.time;
     const valid=same && res.won && tk===token && tokenRun===runId && snap && snap.runId===runId && BlockPuzzle.verify(res);
     token=null;                                          // jeton à usage unique
-    if(valid){ Stats.add('won'); Stats.add('chances'); close(revive); }
-    else close(gameOver);
+    conclude(valid);
   }
   // ----- Les 10 mini-jeux de js/mini-games.js -----
   function startMini(tk){
@@ -1930,8 +1945,7 @@ const SecondChance=(()=>{
     const same=res.id===exp.id&&res.seed===exp.seed&&res.level===exp.level;
     const valid=same && res.won && tk===token && tokenRun===runId && snap && snap.runId===runId && MiniGames.verify(res);
     token=null;                                          // jeton à usage unique
-    if(valid){ Stats.add('won'); Stats.add('chances'); close(revive); }
-    else close(gameOver);
+    conclude(valid);
   }
   // ----- Neon Hack -----
   function startHack(tk){
@@ -1961,9 +1975,52 @@ const SecondChance=(()=>{
     const same=res.seed===exp.seed&&res.target===exp.target&&res.level===exp.level&&res.time===exp.time;
     const valid=same && res.won && tk===token && tokenRun===runId && snap && snap.runId===runId && NeonHack.verify(res);
     token=null;                                          // jeton à usage unique
-    if(valid){ Stats.add('won'); Stats.add('chances'); close(revive); }
+    conclude(valid);
+  }
+  /* ----- Fin d'un défi : pubs aux moments clés -----
+     • Défi gagné → interstitiel « challenge » (pause naturelle avant de repartir ;
+       fréquence décidée par le Bridge) puis reprise de la partie.
+     • Défi perdu → proposition FACULTATIVE : regarder une pub récompensée
+       (« retry_challenge ») pour retenter le même mini-jeu, UNE FOIS PAR PARTIE
+       (règle 2.2.4 : une reprise par pub au maximum par partie).
+       Récompense accordée uniquement à l'état « rewarded ». Sinon : fin de partie. */
+  let retryRun=-1;                                 // partie où la pub « retenter » a déjà servi
+  function conclude(valid){
+    if(valid){
+      Stats.add('won'); Stats.add('chances'); mode='done';
+      Sound.stopMusic(); Sound.setAdAudio(false);
+      PG.interstitial('challenge').then(()=>{ Sound.setAdAudio(true); close(revive); });
+    }
+    else if(retryRun!==runId && PG.rewardedSupported()) offerRetry();
     else close(gameOver);
   }
+  function offerRetry(){
+    view('retry'); busy=false;
+    $('scRetryGame').textContent=stepOf(game);
+    $('scRetryAd').disabled=false; $('scRetrySub').textContent=I18N.t('sc.retrySub');
+    const m=$('scRetryMsg'); m.className='qz-res'; m.textContent='';
+    setTimeout(()=>{ if(mode==='retry') $('scRetryAd').focus({preventScroll:true}); },300);
+  }
+  function pickRetry(){
+    if(mode!=='retry'||busy) return;
+    busy=true; $('scRetryAd').disabled=true; $('scRetrySub').textContent=I18N.t('sc.adLoading');
+    Sound.stopMusic(); Sound.setAdAudio(false);
+    const run=runId;
+    PG.rewardedResult('retry_challenge').then(r=>{
+      busy=false; Sound.setAdAudio(true);
+      if(state!=='quiz'||mode!=='retry'||run!==runId) return;
+      if(r==='rewarded'){ retryRun=run; Stats.add('ads'); token=newToken(); tokenRun=run; startPuzzle(token); }   // même mini-jeu, nouvelle manche
+      else {
+        $('scRetryAd').disabled=false; $('scRetrySub').textContent=I18N.t('sc.retrySub');
+        const m=$('scRetryMsg'); m.className='qz-res show bad'; m.innerHTML=ico('close')+' ';
+        m.appendChild(document.createTextNode(I18N.t(r==='failed'?'sc.noAd':'sc.noReward')));
+        const sm=document.createElement('small'); sm.textContent=I18N.t(r==='failed'?'sc.retryNoAdSub':'sc.retryNoRewardSub'); m.appendChild(sm);
+      }
+    });
+  }
+  function pickRetryNo(){ if(mode!=='retry'||busy) return; mode='done'; close(gameOver); }
+  $('scRetryAd').addEventListener('click',pickRetry);
+  $('scRetryNo').addEventListener('click',pickRetryNo);
   function pickNo(){ if(mode!=='offer'||busy) return; mode='done'; close(gameOver); }
   $('scAd').addEventListener('click',pickAd);
   $('scNo').addEventListener('click',pickNo);
@@ -1987,9 +2044,10 @@ const SecondChance=(()=>{
     if(state==='quiz'&&mode==='hack'&&(e.code==='Space'||e.code==='Enter'||e.code==='ArrowUp'||e.code==='KeyW')){
       e.preventDefault(); e.stopPropagation(); if(!e.repeat) NeonHack.input(); return;
     }
-    if(state!=='quiz'||mode!=='offer') return;
+    if(state!=='quiz'||(mode!=='offer'&&mode!=='retry')) return;
     const c=/^(Digit|Numpad)([12])$/.exec(e.code); if(!c) return;
     e.preventDefault(); e.stopPropagation();
+    if(mode==='retry'){ if(c[2]==='1') pickRetry(); else pickRetryNo(); return; }
     if(c[2]==='1') pickAd(); else pickNo();
   },true);
   window.addEventListener('keyup',e=>{ if(state==='quiz'&&mode==='mini'){ e.stopPropagation(); MiniGames.key(e.code,false); } },true);
@@ -2536,6 +2594,11 @@ function toggleMute(){ Sound.init(); Sound.toggleMute(); muteIcon(); }
 muteIcon();
 $('btnMute').addEventListener('click',toggleMute);
 $('btnPlay').addEventListener('click',playPressed);
+// Revoir le tutoriel : il sera rejoué à la prochaine partie en Débutant, et les astuces réapparaîtront
+$('btnTutReset').addEventListener('click',()=>{
+  tutSeen=false; store.set('sp_tut','0'); seenTips={}; store.set('sp_tips','{}');
+  $('tutResetMsg').textContent=I18N.t('set.tutResetDone'); Sound.init(); Sound.pop();
+});
 $('btnReplay').addEventListener('click',replay);
 function playPressed(){ if(Bonus.busy) return; startGame(); }
 $('btnPause').addEventListener('click',()=>state==='play'?pause():resume());
