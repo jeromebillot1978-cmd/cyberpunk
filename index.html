@@ -579,7 +579,7 @@ body:not(.touch) .touch-only{display:none!important}
     </div>
   </div>
 
-  <!-- Seconde chance : pub récompensée → mini-jeu à gagner (Block Puzzle ou Neon Hack, en alternance) → reprise exacte de la partie -->
+  <!-- Seconde chance : mini-jeu à gagner, sans pub, à chaque défaite (Block Puzzle ou Neon Hack, en alternance) → reprise exacte de la partie -->
   <div id="sc" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="scTitle">
     <div class="modal-backdrop"></div>
     <div class="modal-win sc-win">
@@ -596,12 +596,11 @@ body:not(.touch) .touch-only{display:none!important}
           <div class="sc-it"><span class="lbl" data-i18n="sc.powers"></span><b id="scPowers">—</b></div>
         </div>
         <ol class="sc-steps">
-          <li id="scStep1"><svg class="ic"><use href="#i-video"/></svg><span data-i18n="sc.step1"></span></li>
           <li><svg class="ic"><use id="scStep2Ic" href="#i-grid"/></svg><span id="scStep2"></span></li>
           <li><svg class="ic"><use href="#i-replay"/></svg><span data-i18n="sc.step3"></span></li>
         </ol>
         <div class="qz-choices">
-          <button type="button" class="qz-choice ad" id="scAd"><kbd class="kb-only">1</kbd><svg class="ic big"><use href="#i-video"/></svg><span><b data-i18n="sc.ad"></b><small id="scAdSub"></small></span></button>
+          <button type="button" class="qz-choice ad" id="scAd"><kbd class="kb-only">1</kbd><svg class="ic big"><use href="#i-grid"/></svg><span><b data-i18n="sc.ad"></b><small id="scAdSub"></small></span></button>
           <button type="button" class="qz-skip" id="scNo"><kbd class="kb-only">2</kbd> <span data-i18n="sc.no"></span></button>
         </div>
         <div class="qz-res" id="scMsg" role="status" aria-live="polite"></div>
@@ -1017,7 +1016,6 @@ for(let i=0;i<26;i++) bokeh.push({x:Math.random()*2000,y:Math.random()*700,r:ran
    ÉTAT DU JEU
    ========================================================= */
 let state='menu';                 // menu | play | dying | quiz (seconde chance) | over | paused
-let adUsed=false;                 // pub récompensée « continuer » déjà utilisée pendant cette partie ? (une fois par partie, règle 2.2.4)
 let time=0, scroll=0, speed=CFG.baseSpeed, curScroll=80, turboMult=1;
 let score=0, coinsCount=0, runDist=0, level=1;
 let bestAtStart=0, runMinOrder=0, rawProg=0, scoreF=0, timeScale=1, slowmo=0;
@@ -1673,7 +1671,7 @@ function startGame(){
   spawnAcc=-250; nextSpacing=450; powerAcc=0; nextPower=rand(...d.powerDist)*0.8; lastSafeY=P.y;
   combo=0; comboTimer=0; recordAnnounced=false; newRecord=false; fwCount=0;
   idleTime=0;
-  adUsed=false; snap=null; runId++; SecondChance.closeNow(); updateLifeHud(1);
+  snap=null; runId++; SecondChance.closeNow(); updateLifeHud(1);
   $('coinMsg').className=''; $('coinMsg').textContent=''; $('score').classList.remove('fx-blue','fx-red');   // pas de message résiduel
   runMinOrder=d.order; bestAtStart=bests[d.id];
   hintsThisRun.clear(); hideTip(); tutStop();
@@ -1722,7 +1720,7 @@ function showBanner(text,cls=''){
 }
 
 /* =========================================================
-   SECONDE CHANCE : PUB RÉCOMPENSÉE → MINI-JEU À GAGNER
+   SECONDE CHANCE : MINI-JEU À GAGNER (SANS PUB)
    ---------------------------------------------------------
    Deux mini-jeux de 2 min maximum, proposés à tour de rôle à
    chaque défaite (l'ordre est gardé d'une partie à l'autre) :
@@ -1730,16 +1728,15 @@ function showBanner(text,cls=''){
    • Neon Hack (js/neon-hack.js) : réflexe, crocheter une serrure néon.
    À chaque défaite, une fenêtre montre ce que le joueur peut
    récupérer (score, CatJer, niveau, bonus actifs).
-   1. Il regarde une pub récompensée (une fois par partie, règle 2.2.4).
-      La récompense annoncée sur le bouton est le défi mini-jeu.
-   2. Il doit GAGNER le mini-jeu du tour.
+   1. Il lance le mini-jeu du tour (aucune pub, autant de fois
+      qu'il perd).
+   2. Il doit le GAGNER.
    3. Victoire : il reprend exactement où il est tombé (instantané
       pris au moment du choc). Défaite : fin de partie.
 
    Anti-triche :
-   • le défi ne démarre qu'avec un jeton à usage unique, créé
-     uniquement quand le Bridge renvoie l'état « rewarded »
-     (pub vue jusqu'au bout) et lié à la partie en cours ;
+   • le défi ne démarre qu'avec un jeton à usage unique, lié à
+     la partie en cours ;
    • une victoire n'est acceptée qu'après rejeu complet des coups
      (BlockPuzzle.verify / NeonHack.verify) ;
    • l'instantané de la partie n'existe qu'en mémoire : recharger
@@ -1807,47 +1804,25 @@ const SecondChance=(()=>{
     $('scScore').textContent=fmtNum(snap?snap.score:score); $('scCoins').textContent=fmtNum(snap?snap.coinsCount:coinsCount); $('scLevel').textContent=snap?snap.level:level;
     const pw=['shield','magnet','turbo'].filter(k=>snap&&snap[k]>0.3);
     $('scPowers').innerHTML=pw.length?pw.map(k=>`<span style="color:${PCOL[k]}">${ico(k==='turbo'?'bolt':k)}</span>`).join(''):'—';
-    if(!adUsed){ game=GAMES[turn%GAMES.length]; turn++; store.set('sp_mg',String(turn%GAMES.length)); }   // nouveau mini-jeu à chaque défaite
+    game=GAMES[turn%GAMES.length]; turn++; store.set('sp_mg',String(turn%GAMES.length));   // nouveau mini-jeu à chaque défaite
     const gIcon=game==='hack'?'#i-lock':'#i-grid';
     $('scStep2').textContent=I18N.t(game==='hack'?'sc.step2h':'sc.step2',{n:goalOf(game)});
     $('scStep2Ic').setAttribute('href',gIcon);
-    // Sans régie pub (site web, test local) : le défi se joue directement, sans pub
-    const withAd=PG.rewardedSupported();
-    $('scAd').disabled=adUsed;
-    $('scAd').querySelector('b').textContent=I18N.t(withAd?'sc.ad':'sc.play');
-    $('scAd').querySelector('use').setAttribute('href',withAd?'#i-video':gIcon);
-    $('scStep1').classList.toggle('hidden',!withAd);
-    $('scAdSub').textContent=adUsed?I18N.t('sc.adUsed'):I18N.t(withAd?'sc.adSub':'sc.playSub');
+    // Aucune pub : le défi se joue directement
+    $('scAd').disabled=false;
+    $('scAd').querySelector('b').textContent=I18N.t('sc.play');
+    $('scAd').querySelector('use').setAttribute('href',gIcon);
+    $('scAdSub').textContent=I18N.t('sc.playSub');
     const m=$('scMsg'); m.className='qz-res'; m.textContent='';
     el.classList.remove('hidden','closing'); void el.offsetWidth; el.classList.add('open');
     document.body.classList.add('modal-open');
     Sound.quizOpen();
     setTimeout(()=>{ const f=$('scOffer').querySelector('button:not(:disabled)'); if(f) f.focus({preventScroll:true}); },400);
   }
+  // Pas de pub : le mini-jeu se lance directement, à chaque défaite
   function pickAd(){
-    if(mode!=='offer'||busy||adUsed) return;
-    if(!PG.rewardedSupported()||noAd){          // pas de pub possible (site web, aucune pub disponible) : défi direct, une fois par partie
-      adUsed=true; token=newToken(); tokenRun=runId; startPuzzle(token); return;
-    }
-    busy=true; $('scAd').disabled=true; $('scAdSub').textContent=I18N.t('sc.adLoading');
-    Sound.stopMusic(); Sound.setAdAudio(false);
-    const run=runId;
-    PG.rewardedResult('continue').then(r=>{
-      busy=false; Sound.setAdAudio(true);
-      if(state!=='quiz'||mode!=='offer'||run!==runId) return;
-      if(r==='rewarded'){                       // état « rewarded » atteint : pub vue jusqu'au bout
-        adUsed=true; token=newToken(); tokenRun=run; Stats.add('ads');
-        startPuzzle(token);
-      } else if(r==='failed'){                  // aucune pub disponible (pas la faute du joueur) : défi offert quand même
-        noAd=true; $('scAd').disabled=false;
-        $('scAd').querySelector('b').textContent=I18N.t('sc.play'); $('scAd').querySelector('use').setAttribute('href',game==='hack'?'#i-lock':'#i-grid');
-        $('scAdSub').textContent=I18N.t('sc.playSub');
-        showMsg('bad',I18N.t('sc.noAd'),I18N.t('sc.noAdSub'));
-      } else {                                  // pub fermée avant la fin : pas de défi, le joueur peut réessayer
-        $('scAd').disabled=false; $('scAdSub').textContent=I18N.t('sc.adSub');
-        showMsg('bad',I18N.t('sc.noReward'),I18N.t('sc.noRewardSub'));
-      }
-    });
+    if(mode!=='offer'||busy) return;
+    token=newToken(); tokenRun=runId; startPuzzle(token);
   }
   function startPuzzle(tk){
     if(game==='hack') return startHack(tk);
@@ -1942,7 +1917,7 @@ const SecondChance=(()=>{
   return { open, closeNow,
     pause(){ if(mode==='puzzle') BlockPuzzle.pause(); else if(mode==='hack') NeonHack.pause(); },
     resume(){ if(mode==='puzzle') BlockPuzzle.resume(); else if(mode==='hack') NeonHack.resume(); },
-    available:()=>!adUsed };
+    available:()=>true };
 })();
 
 // Défi gagné : retour exactement à l'endroit du choc, avec score, CatJer, niveau et bonus actifs

@@ -24,8 +24,8 @@ fonts/                        ← polices Orbitron et Rajdhani embarquées (lice
 | Initialisation | `bridge.initialize()` avant le jeu, progression de chargement, puis `game_ready` |
 | Sauvegarde | `bridge.storage` uniquement (difficulté, records, son, astuces vues) |
 | Classements | Bridge SaaS : `best_beginner`, `best_intermediate` (principal), `best_pro` — score envoyé à chaque fin de partie |
-| Seconde chance | à chaque défaite, fenêtre « Seconde chance » : pub récompensée (emplacement `continue`, **une fois par partie**, règle 2.2.4) → mini-jeu à gagner, en alternance à chaque défaite : Block Puzzle (effacer des lignes) ou Neon Hack (crocheter une serrure néon en touchant au bon moment, 90 s max) → reprise exacte de la partie (score, CatJer, niveau, bonus actifs, position) |
-| Anti-triche | jeton à usage unique créé seulement à l'état `rewarded`, victoire du mini-jeu vérifiée par rejeu (coups du puzzle, instants des touchers du Neon Hack), statistiques signées dans `bridge.storage` |
+| Seconde chance | à chaque défaite, fenêtre « Seconde chance » : mini-jeu à gagner, **sans pub**, à chaque défaite et en alternance : Block Puzzle (effacer des lignes) ou Neon Hack (crocheter une serrure néon en touchant au bon moment, 90 s max) → reprise exacte de la partie (score, CatJer, niveau, bonus actifs, position) |
+| Anti-triche | jeton à usage unique lié à la partie, victoire du mini-jeu vérifiée par rejeu (coups du puzzle, instants des touchers du Neon Hack), statistiques signées dans `bridge.storage` |
 | Statistiques | Paramètres : secondes chances obtenues, taux de victoire aux mini-jeux, pubs regardées |
 | Interstitiel | emplacement `restart` : demandé à chaque « Rejouer » ; la fréquence est décidée par le Bridge |
 | Langue | anglais par défaut, français si `platform.language` = fr (jamais la langue du navigateur) |

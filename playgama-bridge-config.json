@@ -30,11 +30,8 @@
             ]
         },
         "rewarded": {
-            "placementFallback": "continue",
+            "placementFallback": "start_bonus",
             "placements": [
-                {
-                    "id": "continue"
-                },
                 {
                     "id": "start_bonus"
                 },
@@ -42,7 +39,7 @@
                     "id": "double_coins"
                 }
             ],
-            "preloadOnStart": "continue"
+            "preloadOnStart": "start_bonus"
         }
     }
 }
