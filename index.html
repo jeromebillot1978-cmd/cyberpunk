@@ -348,8 +348,8 @@ button.pilot small{font-family:var(--fh);font-size:10px;letter-spacing:1px;color
   font-family:var(--fh);font-size:11px;font-weight:900;color:#05010c;background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
 .sc-steps li .ic{width:24px;height:24px;color:var(--cyan)}
 .sc-win.playing{max-width:640px;height:min(100%,780px)}
-#scPuzzle{display:flex;flex-direction:column;flex:1;min-height:0;margin-top:10px}
-#scPuzzle.hidden{display:none!important}
+#scPuzzle,#scHack{display:flex;flex-direction:column;flex:1;min-height:0;margin-top:10px}
+#scPuzzle.hidden,#scHack.hidden{display:none!important}
 .bp-hud{display:flex;align-items:center;gap:10px;font-family:var(--fh);font-size:12px;letter-spacing:1px;color:#d9c8ff}
 .bp-goal b,.bp-time b{color:#fff;font-size:16px;text-shadow:0 0 8px var(--pink)}
 .bp-time{min-width:52px;text-align:right}
@@ -360,7 +360,11 @@ button.pilot small{font-family:var(--fh);font-size:10px;letter-spacing:1px;color
 .bp-dots{display:flex;justify-content:center;gap:6px;margin-top:8px}
 .bp-dots i{width:22px;height:6px;border-radius:3px;background:rgba(255,255,255,.12);transition:all .3s}
 .bp-dots i.on{background:#39ff88;box-shadow:0 0 10px #39ff88;transform:scaleY(1.4)}
-#bpCanvas{position:relative;inset:auto;flex:1 1 auto;min-height:0;height:auto;width:100%;margin-top:6px;touch-action:none;display:block}
+#bpCanvas,#hkCanvas{position:relative;inset:auto;flex:1 1 auto;min-height:0;height:auto;width:100%;margin-top:6px;touch-action:none;display:block}
+#hkCanvas{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hk-lives{display:flex;justify-content:center;gap:8px;margin-top:8px}
+.hk-lives .ic{width:20px;height:20px;color:#ff2fd0;filter:drop-shadow(0 0 6px #ff2fd0);transition:all .3s}
+.hk-lives .ic.off{color:#3a3150;filter:none;transform:scale(.8)}
 .bp-help{margin-top:6px;text-align:center;font-size:13px;color:#a99ad0}
 .st-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
 .st-grid .stat{padding:8px 4px}
@@ -443,6 +447,7 @@ body:not(.touch) .touch-only{display:none!important}
     <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 9.5v5"/><circle cx="12" cy="17.3" r=".6" fill="currentColor"/></symbol>
     <symbol id="i-rotate" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M2.5 9a8 8 0 0 1 3-4M21.5 15a8 8 0 0 1-3 4"/></symbol>
     <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5" fill="currentColor" fill-opacity=".35"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5" fill="currentColor" fill-opacity=".35"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.3" fill="currentColor"/></symbol>
     <symbol id="i-stats" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
     <symbol id="i-catjer" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffc21a" stroke="#a65f00" stroke-width="1.6"/><path d="M6.8 16.2V8.2l3 2.6h4.4l3-2.6v8c0 1.6-2.3 2.6-5.2 2.6s-5.2-1-5.2-2.6z" fill="#8a5200" stroke="none"/><circle cx="10" cy="14" r=".9" fill="#ffe14d" stroke="none"/><circle cx="14" cy="14" r=".9" fill="#ffe14d" stroke="none"/></symbol>
   </defs>
@@ -574,7 +579,7 @@ body:not(.touch) .touch-only{display:none!important}
     </div>
   </div>
 
-  <!-- Seconde chance : pub récompensée → défi Block Puzzle (js/block-puzzle.js) → reprise exacte de la partie -->
+  <!-- Seconde chance : pub récompensée → mini-jeu à gagner (Block Puzzle ou Neon Hack, en alternance) → reprise exacte de la partie -->
   <div id="sc" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="scTitle">
     <div class="modal-backdrop"></div>
     <div class="modal-win sc-win">
@@ -592,7 +597,7 @@ body:not(.touch) .touch-only{display:none!important}
         </div>
         <ol class="sc-steps">
           <li id="scStep1"><svg class="ic"><use href="#i-video"/></svg><span data-i18n="sc.step1"></span></li>
-          <li><svg class="ic"><use href="#i-grid"/></svg><span id="scStep2"></span></li>
+          <li><svg class="ic"><use id="scStep2Ic" href="#i-grid"/></svg><span id="scStep2"></span></li>
           <li><svg class="ic"><use href="#i-replay"/></svg><span data-i18n="sc.step3"></span></li>
         </ol>
         <div class="qz-choices">
@@ -612,6 +617,17 @@ body:not(.touch) .touch-only{display:none!important}
         <canvas id="bpCanvas"></canvas>
         <div class="bp-help" data-i18n="bp.help"></div>
       </div>
+      <!-- 3. Défi Neon Hack (js/neon-hack.js) -->
+      <div id="scHack" class="hidden">
+        <div class="bp-hud">
+          <div class="bp-goal"><span data-i18n="hk.locks"></span> <b id="hkLocks">0/15</b></div>
+          <div class="bp-timer"><i id="hkBar"></i></div>
+          <div class="bp-time"><b id="hkTime">90</b> s</div>
+        </div>
+        <div class="hk-lives" id="hkLives"></div>
+        <canvas id="hkCanvas"></canvas>
+        <div class="bp-help" data-i18n="hk.help"></div>
+      </div>
     </div>
   </div>
 
@@ -620,6 +636,7 @@ body:not(.touch) .touch-only{display:none!important}
 <script src="js/playgama.js"></script>
 <script src="js/i18n.js"></script>
 <script src="js/block-puzzle.js"></script>
+<script src="js/neon-hack.js"></script>
 <!-- Code du jeu : exécuté par js/boot.js une fois le SDK Playgama initialisé -->
 <script type="text/plain" id="gameCode">
 'use strict';
@@ -1705,13 +1722,17 @@ function showBanner(text,cls=''){
 }
 
 /* =========================================================
-   SECONDE CHANCE : PUB RÉCOMPENSÉE → DÉFI BLOCK PUZZLE
+   SECONDE CHANCE : PUB RÉCOMPENSÉE → MINI-JEU À GAGNER
    ---------------------------------------------------------
+   Deux mini-jeux de 2 min maximum, proposés à tour de rôle à
+   chaque défaite (l'ordre est gardé d'une partie à l'autre) :
+   • Block Puzzle (js/block-puzzle.js) : réflexion, effacer des lignes ;
+   • Neon Hack (js/neon-hack.js) : réflexe, crocheter une serrure néon.
    À chaque défaite, une fenêtre montre ce que le joueur peut
    récupérer (score, CatJer, niveau, bonus actifs).
    1. Il regarde une pub récompensée (une fois par partie, règle 2.2.4).
-      La récompense annoncée sur le bouton est le défi Block Puzzle.
-   2. Il doit GAGNER le Block Puzzle (js/block-puzzle.js).
+      La récompense annoncée sur le bouton est le défi mini-jeu.
+   2. Il doit GAGNER le mini-jeu du tour.
    3. Victoire : il reprend exactement où il est tombé (instantané
       pris au moment du choc). Défaite : fin de partie.
 
@@ -1720,7 +1741,7 @@ function showBanner(text,cls=''){
      uniquement quand le Bridge renvoie l'état « rewarded »
      (pub vue jusqu'au bout) et lié à la partie en cours ;
    • une victoire n'est acceptée qu'après rejeu complet des coups
-     (BlockPuzzle.verify) ;
+     (BlockPuzzle.verify / NeonHack.verify) ;
    • l'instantané de la partie n'existe qu'en mémoire : recharger
      la page pendant le défi fait perdre la partie ;
    • un défi commencé compte tout de suite comme joué, et les
@@ -1761,6 +1782,13 @@ const SecondChance=(()=>{
   const newToken=()=>Array.from(rnd(),x=>x.toString(16).padStart(8,'0')).join('');
   const cfg=()=>({beginner:{target:4,assist:0.7},intermediate:{target:5,assist:0.6},pro:{target:6,assist:0.45}}[creditedId()]||{target:5,assist:0.6});
   const TIME=100;
+  // Neon Hack : verrous à faire sauter, niveau de vitesse, chrono
+  const hcfg=()=>({beginner:{target:12,level:0},intermediate:{target:15,level:1},pro:{target:16,level:2}}[creditedId()]||{target:15,level:1});
+  const HTIME=90;
+  // Mini-jeu du tour : alternance Neon Hack ↔ Block Puzzle à chaque défaite
+  const GAMES=['hack','puzzle'];
+  let game='hack', turn=parseInt(store.get('sp_mg','0'),10)||0;
+  const goalOf=g=>g==='hack'?hcfg().target:cfg().target;
 
   function showMsg(cls,title,sub){
     const m=$('scMsg'); m.className='qz-res show '+cls; m.innerHTML=ico(cls==='good'?'check':'close')+' ';
@@ -1768,8 +1796,8 @@ const SecondChance=(()=>{
   }
   function view(v){
     mode=v;
-    $('scOffer').classList.toggle('hidden',v!=='offer'); $('scPuzzle').classList.toggle('hidden',v!=='puzzle');
-    el.querySelector('.sc-win').classList.toggle('playing',v==='puzzle');
+    $('scOffer').classList.toggle('hidden',v!=='offer'); $('scPuzzle').classList.toggle('hidden',v!=='puzzle'); $('scHack').classList.toggle('hidden',v!=='hack');
+    el.querySelector('.sc-win').classList.toggle('playing',v==='puzzle'||v==='hack');
   }
   function open(){
     state='quiz'; holding=false; busy=false; token=null; noAd=false; view('offer');
@@ -1779,12 +1807,15 @@ const SecondChance=(()=>{
     $('scScore').textContent=fmtNum(snap?snap.score:score); $('scCoins').textContent=fmtNum(snap?snap.coinsCount:coinsCount); $('scLevel').textContent=snap?snap.level:level;
     const pw=['shield','magnet','turbo'].filter(k=>snap&&snap[k]>0.3);
     $('scPowers').innerHTML=pw.length?pw.map(k=>`<span style="color:${PCOL[k]}">${ico(k==='turbo'?'bolt':k)}</span>`).join(''):'—';
-    $('scStep2').textContent=I18N.t('sc.step2',{n:cfg().target});
+    if(!adUsed){ game=GAMES[turn%GAMES.length]; turn++; store.set('sp_mg',String(turn%GAMES.length)); }   // nouveau mini-jeu à chaque défaite
+    const gIcon=game==='hack'?'#i-lock':'#i-grid';
+    $('scStep2').textContent=I18N.t(game==='hack'?'sc.step2h':'sc.step2',{n:goalOf(game)});
+    $('scStep2Ic').setAttribute('href',gIcon);
     // Sans régie pub (site web, test local) : le défi se joue directement, sans pub
     const withAd=PG.rewardedSupported();
     $('scAd').disabled=adUsed;
     $('scAd').querySelector('b').textContent=I18N.t(withAd?'sc.ad':'sc.play');
-    $('scAd').querySelector('use').setAttribute('href',withAd?'#i-video':'#i-grid');
+    $('scAd').querySelector('use').setAttribute('href',withAd?'#i-video':gIcon);
     $('scStep1').classList.toggle('hidden',!withAd);
     $('scAdSub').textContent=adUsed?I18N.t('sc.adUsed'):I18N.t(withAd?'sc.adSub':'sc.playSub');
     const m=$('scMsg'); m.className='qz-res'; m.textContent='';
@@ -1809,7 +1840,7 @@ const SecondChance=(()=>{
         startPuzzle(token);
       } else if(r==='failed'){                  // aucune pub disponible (pas la faute du joueur) : défi offert quand même
         noAd=true; $('scAd').disabled=false;
-        $('scAd').querySelector('b').textContent=I18N.t('sc.play'); $('scAd').querySelector('use').setAttribute('href','#i-grid');
+        $('scAd').querySelector('b').textContent=I18N.t('sc.play'); $('scAd').querySelector('use').setAttribute('href',game==='hack'?'#i-lock':'#i-grid');
         $('scAdSub').textContent=I18N.t('sc.playSub');
         showMsg('bad',I18N.t('sc.noAd'),I18N.t('sc.noAdSub'));
       } else {                                  // pub fermée avant la fin : pas de défi, le joueur peut réessayer
@@ -1819,6 +1850,7 @@ const SecondChance=(()=>{
     });
   }
   function startPuzzle(tk){
+    if(game==='hack') return startHack(tk);
     if(!tk||tk!==token||tokenRun!==runId||!snap) return;
     view('puzzle'); Stats.add('played');           // compté dès le début : quitter en cours = défi perdu
     const c=cfg(), seed=rnd()[0];
@@ -1849,6 +1881,37 @@ const SecondChance=(()=>{
     if(valid){ Stats.add('won'); Stats.add('chances'); close(revive); }
     else close(gameOver);
   }
+  // ----- Neon Hack -----
+  function startHack(tk){
+    if(!tk||tk!==token||tokenRun!==runId||!snap) return;
+    view('hack'); Stats.add('played');             // compté dès le début : quitter en cours = défi perdu
+    const c=hcfg(), seed=rnd()[0], lives=$('hkLives');
+    lives.innerHTML=''; for(let i=0;i<NeonHack.LIVES;i++) lives.insertAdjacentHTML('beforeend','<svg class="ic"><use href="#i-heart"/></svg>');
+    Sound.startMusic();
+    requestAnimationFrame(()=>{
+      NeonHack.start({
+        canvas:$('hkCanvas'), seed, level:c.level, target:c.target, time:HTIME,
+        labels:{ goal:I18N.t('hk.goal',{n:c.target}), hit:I18N.t('hk.hit'), perfect:I18N.t('hk.perfect'), miss:I18N.t('hk.miss'), win:I18N.t('bp.win'), lose:I18N.t('bp.lose') },
+        sfx:{ hit:n=>Sound.sfx('coin',0.7,1+Math.min(n,12)*0.04), perfect:()=>Sound.sfx('blue',0.8), miss:()=>Sound.sfx('penalty',0.6),
+              win:()=>Sound.sfx('record',0.8), lose:()=>Sound.sfx('game_over',0.8) },
+        onUpdate:u=>{
+          $('hkLocks').textContent=u.hits+'/'+u.target;
+          [...lives.children].forEach((h,i)=>h.classList.toggle('off',i>=u.lives));
+          $('hkTime').textContent=Math.ceil(u.timeLeft);
+          $('hkBar').style.transform=`scaleX(${u.timeLeft/u.time})`;
+          $('hkBar').parentNode.classList.toggle('low',u.timeLeft<15&&!u.ended);
+        },
+      }).then(res=>finishHack(res,tk,{seed,target:c.target,level:c.level,time:HTIME}));
+    });
+  }
+  function finishHack(res,tk,exp){
+    Sound.stopMusic();
+    const same=res.seed===exp.seed&&res.target===exp.target&&res.level===exp.level&&res.time===exp.time;
+    const valid=same && res.won && tk===token && tokenRun===runId && snap && snap.runId===runId && NeonHack.verify(res);
+    token=null;                                          // jeton à usage unique
+    if(valid){ Stats.add('won'); Stats.add('chances'); close(revive); }
+    else close(gameOver);
+  }
   function pickNo(){ if(mode!=='offer'||busy) return; mode='done'; close(gameOver); }
   $('scAd').addEventListener('click',pickAd);
   $('scNo').addEventListener('click',pickNo);
@@ -1861,19 +1924,24 @@ const SecondChance=(()=>{
     },240);
   }
   function closeNow(){
-    clearTimeout(timer); BlockPuzzle.abort(); token=null; mode='done';
+    clearTimeout(timer); BlockPuzzle.abort(); NeonHack.abort(); token=null; mode='done';
     if(el.classList.contains('hidden')) return;
     el.classList.add('hidden'); el.classList.remove('open','closing'); view('offer');
     if(!document.querySelector('.modal.open')) document.body.classList.remove('modal-open');
   }
   // Clavier (ordinateur) : 1 = pub, 2 = non merci
   window.addEventListener('keydown',e=>{
+    if(state==='quiz'&&mode==='hack'&&(e.code==='Space'||e.code==='Enter'||e.code==='ArrowUp'||e.code==='KeyW')){
+      e.preventDefault(); e.stopPropagation(); if(!e.repeat) NeonHack.input(); return;
+    }
     if(state!=='quiz'||mode!=='offer') return;
     const c=/^(Digit|Numpad)([12])$/.exec(e.code); if(!c) return;
     e.preventDefault(); e.stopPropagation();
     if(c[2]==='1') pickAd(); else pickNo();
   },true);
-  return { open, closeNow, pause(){ if(mode==='puzzle') BlockPuzzle.pause(); }, resume(){ if(mode==='puzzle') BlockPuzzle.resume(); },
+  return { open, closeNow,
+    pause(){ if(mode==='puzzle') BlockPuzzle.pause(); else if(mode==='hack') NeonHack.pause(); },
+    resume(){ if(mode==='puzzle') BlockPuzzle.resume(); else if(mode==='hack') NeonHack.resume(); },
     available:()=>!adUsed };
 })();
 
