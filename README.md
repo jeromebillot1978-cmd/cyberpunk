@@ -12,6 +12,7 @@ js/boot.js                    ← démarrage : SDK initialisé → jeu exécuté
 js/i18n.js                    ← textes anglais (par défaut) et français, langue lue via le Bridge
 js/block-puzzle.js            ← mini-jeu Block Puzzle de la seconde chance (réflexion)
 js/neon-hack.js               ← mini-jeu Neon Hack de la seconde chance (réflexe)
+js/mini-games.js              ← 10 autres mini-jeux de la seconde chance (moteur commun)
 audio/                        ← musique et bruitages (mp3, licence CC0, voir audio/CREDITS.txt)
 playgama-bridge-config.json   ← configuration du Bridge (classements, emplacements de pub)
 fonts/                        ← polices Orbitron et Rajdhani embarquées (licence OFL)
@@ -24,7 +25,7 @@ fonts/                        ← polices Orbitron et Rajdhani embarquées (lice
 | Initialisation | `bridge.initialize()` avant le jeu, progression de chargement, puis `game_ready` |
 | Sauvegarde | `bridge.storage` uniquement (difficulté, records, son, astuces vues) |
 | Classements | Bridge SaaS : `best_beginner`, `best_intermediate` (principal), `best_pro` — score envoyé à chaque fin de partie |
-| Seconde chance | à chaque défaite, fenêtre « Seconde chance » : mini-jeu à gagner, **sans pub**, à chaque défaite et en alternance : Block Puzzle (effacer des lignes) ou Neon Hack (crocheter une serrure néon en touchant au bon moment, 90 s max) → reprise exacte de la partie (score, CatJer, niveau, bonus actifs, position) |
+| Seconde chance | à chaque défaite, fenêtre « Seconde chance » : mini-jeu à gagner, **sans pub**, à chaque défaite, tiré **au hasard** parmi 12 (2 min max chacun) : Block Puzzle, Neon Hack, Chasse aux drones, Séquence, Mémoire, Dans l'ordre, Esquive, Casse-briques, Empile, Couleurs, Calcul éclair, Nœuds → reprise exacte de la partie (score, CatJer, niveau, bonus actifs, position) |
 | Anti-triche | jeton à usage unique lié à la partie, victoire du mini-jeu vérifiée par rejeu (coups du puzzle, instants des touchers du Neon Hack), statistiques signées dans `bridge.storage` |
 | Statistiques | Paramètres : secondes chances obtenues, taux de victoire aux mini-jeux, pubs regardées |
 | Interstitiel | emplacement `restart` : demandé à chaque « Rejouer » ; la fréquence est décidée par le Bridge |

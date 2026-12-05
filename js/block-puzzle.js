@@ -121,7 +121,7 @@ window.BlockPuzzle = (() => {
   }
 
   /* ---------- Affichage et contrôles ---------- */
-  let cv, ctx, opts, g, raf = 0, resolveFn = null;
+  let cv, ctx, opts, g, raf = 0, resolveFn = null, gen = 0;
   let W = 0, H = 0, DPR = 1, cell = 30, gx = 0, gy = 0, land = false, slots = [];
   let sprites = {}, spriteSize = 0;
   let running = false, paused = false, ended = null, endT = 0, elapsed = 0, last = 0, introT = 0;
@@ -249,7 +249,7 @@ window.BlockPuzzle = (() => {
       opts.sfx.win();
     } else { shake = 14; opts.sfx.lose(); }
     emit();
-    setTimeout(() => done(), won ? 1900 : 1800);
+    const g0 = gen; setTimeout(() => { if (g0 === gen) done(); }, won ? 1900 : 1800);   // ignoré si la manche a été interrompue
   }
   function done() {
     cancelAnimationFrame(raf); raf = 0; running = false; unbind();
@@ -405,7 +405,7 @@ window.BlockPuzzle = (() => {
     last = performance.now(); raf = requestAnimationFrame(frame);
     return new Promise(res => { resolveFn = res; });
   }
-  function abort() { if (raf) cancelAnimationFrame(raf); raf = 0; running = false; unbind(); resolveFn = null; }
+  function abort() { gen++; if (raf) cancelAnimationFrame(raf); raf = 0; running = false; unbind(); resolveFn = null; }
 
   return {
     start, verify, abort,
