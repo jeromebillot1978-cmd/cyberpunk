@@ -399,7 +399,7 @@ window.BlockPuzzle = (() => {
     abort();
     opts = o; cv = o.canvas; ctx = cv.getContext('2d');
     g = newGame(o.seed, o.assist);
-    running = true; paused = false; ended = null; endT = 0; elapsed = 0; introT = 2.6;
+    running = true; paused = false; ended = null; endT = 0; elapsed = 0; introT = 3.4;
     drag = null; hover = null; moves = []; combo = 0; comboT = 0; shake = 0; pops = []; fades = []; parts = []; texts = []; trayIn = [1, 1, 1];
     layout(); bind(); emit();
     last = performance.now(); raf = requestAnimationFrame(frame);

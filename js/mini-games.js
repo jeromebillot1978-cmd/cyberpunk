@@ -686,7 +686,7 @@ window.MiniGames = (() => {
     opts = o; cv = o.canvas; ctx = cv.getContext('2d');
     const r = cv.getBoundingClientRect();
     F = r.width / Math.max(1, r.height) > 1.1 ? { w: 560, h: 400 } : { w: 400, h: 560 };   // terrain paysage ou portrait, fixé pour la manche
-    running = true; paused = false; ended = null; endT = 0; elapsed = 0; introT = 2.6; actions = 0; pDown = false;
+    running = true; paused = false; ended = null; endT = 0; elapsed = 0; introT = 3.4; actions = 0; pDown = false;
     parts = []; texts = []; shake = 0; flashA = 0;
     layout();
     E = makeE(o); game = def.make(E);

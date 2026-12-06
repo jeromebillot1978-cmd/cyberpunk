@@ -305,7 +305,7 @@ window.NeonHack = (() => {
     abort();
     opts = o; cv = o.canvas; ctx = cv.getContext('2d');
     g = newGame(o.seed, o.level);
-    running = true; paused = false; ended = null; endT = 0; elapsed = 0; introT = 2.6;
+    running = true; paused = false; ended = null; endT = 0; elapsed = 0; introT = 3.4;
     taps = []; parts = []; texts = []; rings = []; trail = []; shake = 0; flashA = 0; glow = 0;
     layout(); bind(); emit();
     last = performance.now(); raf = requestAnimationFrame(frame);

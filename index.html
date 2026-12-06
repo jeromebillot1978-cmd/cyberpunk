@@ -350,7 +350,19 @@ button.pilot small{font-family:var(--fh);font-size:10px;letter-spacing:1px;color
 .sc-win.playing{max-width:640px;height:min(100%,780px)}
 #scPuzzle,#scHack,#scMini{display:flex;flex-direction:column;flex:1;min-height:0;margin-top:10px}
 #scPuzzle.hidden,#scHack.hidden,#scMini.hidden{display:none!important}
-#scRetry.hidden{display:none!important}
+#scRetry.hidden,#scBrief.hidden{display:none!important}
+#scBrief{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;margin-top:12px}
+#scBrief .br-ic{width:58px;height:58px;color:var(--cyan);filter:drop-shadow(0 0 10px var(--cyan));animation:brPulse 1.6s ease-in-out infinite}
+@keyframes brPulse{50%{transform:scale(1.08)}}
+#scBrief .br-name{font-family:var(--fh);font-size:clamp(20px,5.5vw,26px);font-weight:900;letter-spacing:2px;color:#fff;text-shadow:0 0 12px var(--pink)}
+#scBrief .br-goal{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:10px;border:1px solid rgba(255,212,0,.6);background:rgba(255,212,0,.08);color:#ffe66b;font-weight:700;font-size:16px}
+#scBrief .br-goal .ic{width:18px;height:18px;flex:none}
+#scBrief .br-help{font-size:17px;line-height:1.45;color:#eee6ff;max-width:440px;margin:4px 0}
+#scBrief .br-info{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+#scBrief .br-info span{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:20px;background:rgba(0,240,255,.08);border:1px solid rgba(0,240,255,.35);font-size:13px;color:#bff8ff}
+#scBrief .br-info .ic{width:15px;height:15px}
+#scBrief .br-note{font-size:12.5px;color:#a99ad0}
+#scGo{min-width:220px;justify-content:center;margin-top:4px}
 .sc-retry-txt{margin:12px 0 4px;text-align:center;font-size:16px;line-height:1.35;color:#e6dcff}
 .mg-name{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:6px;font-family:var(--fh);font-size:13px;letter-spacing:2px;color:#fff;text-shadow:0 0 8px var(--pink)}
 .mg-name .ic{width:18px;height:18px;color:var(--cyan)}
@@ -453,6 +465,7 @@ body:not(.touch) .touch-only{display:none!important}
     <symbol id="i-rotate" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M2.5 9a8 8 0 0 1 3-4M21.5 15a8 8 0 0 1-3 4"/></symbol>
     <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5" fill="currentColor" fill-opacity=".35"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5" fill="currentColor" fill-opacity=".35"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></symbol>
     <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.3" fill="currentColor"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8.5"/><path d="M12 8.5V13l3 2M9.5 2.5h5"/></symbol>
     <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/></symbol>
     <symbol id="i-list" viewBox="0 0 24 24"><path d="M10 6h10M10 12h10M10 18h10"/><path d="M4 5l1.5-1v5M3.5 14.5a1.5 1.5 0 1 1 2.5 1L3.5 19H6.5" stroke-width="1.6"/></symbol>
     <symbol id="i-game" viewBox="0 0 24 24"><rect x="2.5" y="7" width="19" height="10" rx="5"/><path d="M7 10v4M5 12h4"/><circle cx="15.5" cy="11" r=".9" fill="currentColor"/><circle cx="18" cy="13.2" r=".9" fill="currentColor"/></symbol>
@@ -626,6 +639,16 @@ body:not(.touch) .touch-only{display:none!important}
         <div class="bp-dots" id="bpDots"></div>
         <canvas id="bpCanvas"></canvas>
         <div class="bp-help" data-i18n="bp.help"></div>
+      </div>
+      <!-- 2 bis. « Comment jouer » : le joueur lit les règles à son rythme, le chrono ne démarre qu'avec « C'est parti » -->
+      <div id="scBrief" class="hidden">
+        <svg class="ic br-ic"><use id="brIcon" href="#i-game"/></svg>
+        <div class="br-name" id="brName"></div>
+        <div class="br-goal"><svg class="ic"><use href="#i-trophy"/></svg><span id="brGoal"></span></div>
+        <p class="br-help" id="brHelp"></p>
+        <div class="br-info"><span><svg class="ic"><use href="#i-clock"/></svg><b id="brTime"></b></span><span id="brLivesBox"><svg class="ic"><use href="#i-heart"/></svg><b id="brLives"></b></span></div>
+        <button type="button" class="btn" id="scGo"><svg class="ic"><use href="#i-play"/></svg> <span data-i18n="sc.go"></span></button>
+        <div class="br-note"><span data-i18n="sc.goNote"></span><span class="kb-only"> · <span data-i18n="sc.goKey"></span></span></div>
       </div>
       <!-- 5. Défi perdu : retenter grâce à une pub récompensée (facultatif) -->
       <div id="scRetry" class="hidden">
@@ -1848,7 +1871,7 @@ const SecondChance=(()=>{
   }
   function view(v){
     mode=v;
-    $('scOffer').classList.toggle('hidden',v!=='offer'); $('scRetry').classList.toggle('hidden',v!=='retry'); $('scPuzzle').classList.toggle('hidden',v!=='puzzle'); $('scHack').classList.toggle('hidden',v!=='hack'); $('scMini').classList.toggle('hidden',v!=='mini');
+    $('scOffer').classList.toggle('hidden',v!=='offer'); $('scRetry').classList.toggle('hidden',v!=='retry'); $('scBrief').classList.toggle('hidden',v!=='brief'); $('scPuzzle').classList.toggle('hidden',v!=='puzzle'); $('scHack').classList.toggle('hidden',v!=='hack'); $('scMini').classList.toggle('hidden',v!=='mini');
     el.querySelector('.sc-win').classList.toggle('playing',v==='puzzle'||v==='hack'||v==='mini');
   }
   function open(){
@@ -1877,8 +1900,23 @@ const SecondChance=(()=>{
   // Pas de pub : le mini-jeu se lance directement, à chaque défaite
   function pickAd(){
     if(mode!=='offer'||busy) return;
-    token=newToken(); tokenRun=runId; startPuzzle(token);
+    token=newToken(); tokenRun=runId; brief(token);
   }
+  // Écran « Comment jouer » : règles affichées sans limite de temps, le défi démarre au clic sur « C'est parti »
+  let briefTk=null;
+  function brief(tk){
+    briefTk=tk; view('brief');
+    const L=lvl(), info=game==='hack'?{time:HTIME,lives:NeonHack.LIVES}:game==='puzzle'?{time:TIME,lives:0}:MiniGames.cfg(game,L);
+    $('brIcon').setAttribute('href',iconOf(game));
+    $('brName').textContent=game==='hack'?'NEON HACK':game==='puzzle'?'BLOCK PUZZLE':I18N.t('mg.'+game+'.name');
+    const gl=stepOf(game).replace(/^[^:]*:\s*/,''); $('brGoal').textContent=gl.charAt(0).toUpperCase()+gl.slice(1);
+    $('brHelp').textContent=I18N.t(game==='hack'?'hk.help':game==='puzzle'?'bp.help':'mg.'+game+'.help');
+    $('brTime').textContent=I18N.t(MiniGames.ids.includes(game)&&MiniGames.survive(game)?'sc.briefSurvive':'sc.briefTime',{n:info.time});
+    $('brLivesBox').classList.toggle('hidden',!info.lives); $('brLives').textContent=I18N.t('sc.briefLives',{n:info.lives});
+    setTimeout(()=>{ if(mode==='brief') $('scGo').focus({preventScroll:true}); },300);
+  }
+  function go(){ if(mode!=='brief'||!briefTk) return; const tk=briefTk; briefTk=null; startPuzzle(tk); }
+  $('scGo').addEventListener('click',go);
   function startPuzzle(tk){
     if(game==='hack') return startHack(tk);
     if(isMini(game)) return startMini(tk);
@@ -2040,6 +2078,7 @@ const SecondChance=(()=>{
   }
   // Clavier (ordinateur) : 1 = pub, 2 = non merci
   window.addEventListener('keydown',e=>{
+    if(state==='quiz'&&mode==='brief'&&(e.code==='Space'||e.code==='Enter'||e.code==='NumpadEnter'||e.code==='Digit1'||e.code==='Numpad1')){ e.preventDefault(); e.stopPropagation(); if(!e.repeat) go(); return; }
     if(state==='quiz'&&mode==='mini'){ e.preventDefault(); e.stopPropagation(); if(!e.repeat) MiniGames.key(e.code,true); return; }
     if(state==='quiz'&&mode==='hack'&&(e.code==='Space'||e.code==='Enter'||e.code==='ArrowUp'||e.code==='KeyW')){
       e.preventDefault(); e.stopPropagation(); if(!e.repeat) NeonHack.input(); return;
