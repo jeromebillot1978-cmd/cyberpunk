@@ -127,6 +127,7 @@ window.Chests = (() => {
       chestD: 'Un coffre de plus à ouvrir tout de suite !', legChest: 'Coffre légendaire', mytChest: 'Coffre mythique',
       perksTitle: 'Bonus permanents', consTitle: 'Consommables (utilisés au départ)', none: 'Aucun pour l\'instant', opened: 'Coffres ouverts : {n}',
       pCoin: 'CatJer en plus : +{v} %', pChest: 'Coffres plus rapides : +{v} %', pShield: 'Bouclier : +{v} s', pMagnet: 'Aimant : +{v} s', pStart: 'Bouclier de départ : oui',
+      extraBtn: 'PUB : PRENDS AUSSI UNE 2E CARTE', extraSub: 'Regarde une pub jusqu\'au bout, puis choisis une des deux autres cartes.', extraPick: 'Choisis ta 2e carte !', extraFail: 'Aucune pub disponible pour le moment.', extraSkip: 'Pub non vue jusqu\'au bout : pas de 2e carte.', adLoading: 'Chargement de la pub…',
       used: 'Consommables utilisés : {list}', bonusCoins: '+{n} CatJer de bonus (coffres)', min: '{n} min', sec: '{n} s', owned: 'Déjà débloqué',
     },
     en: {
@@ -140,6 +141,7 @@ window.Chests = (() => {
       chestD: 'One more chest to open right now!', legChest: 'Legendary chest', mytChest: 'Mythic chest',
       perksTitle: 'Permanent bonuses', consTitle: 'Consumables (used at start)', none: 'None yet', opened: 'Chests opened: {n}',
       pCoin: 'Extra CatJer: +{v}%', pChest: 'Faster chests: +{v}%', pShield: 'Shield: +{v} s', pMagnet: 'Magnet: +{v} s', pStart: 'Starting shield: yes',
+      extraBtn: 'AD: TAKE A 2ND CARD TOO', extraSub: 'Watch an ad to the end, then pick one of the two other cards.', extraPick: 'Pick your 2nd card!', extraFail: 'No ad available right now.', extraSkip: 'Ad not watched to the end: no 2nd card.', adLoading: 'Loading the ad…',
       used: 'Consumables used: {list}', bonusCoins: '+{n} bonus CatJer (chests)', min: '{n} min', sec: '{n} s', owned: 'Already unlocked',
     },
   };
@@ -328,16 +330,48 @@ window.Chests = (() => {
     setTimeout(() => {
       cards.forEach((c, k) => { if (k !== i) c.classList.add('flip', 'other'); });
       $('cxHint').textContent = tx('missed');
+      endButtons(o, true);
+    }, 900);
+  }
+  // Boutons de fin : équiper, 2e carte contre une pub (une fois par coffre, facultatif), continuer
+  function endButtons(o, offerExtra) {
+    {
       const btns = [];
       if (['b', 'w', 't'].includes(o.kind)) btns.push(`<button type="button" class="btn2 cx-eq" id="cxEquip"><svg class="ic"><use href="#i-check"/></svg> ${tx('equip')}</button>`);
+      if (offerExtra && PG.rewardedSupported()) btns.push(`<button type="button" class="btn2 cx-extra" id="cxExtra"><svg class="ic"><use href="#i-video"/></svg> <span>${tx('extraBtn')}<small>${tx('extraSub')}</small></span></button>`);
       const endTxt = pausedByChest ? I18N.t('cx.resume') : tx('cont'), endIc = pausedByChest ? 'i-play' : 'i-check';
       btns.push(S.pending.length ? `<button type="button" class="btn" id="cxNext"><svg class="ic"><use href="#i-gift"/></svg> ${tx('next2', { n: S.pending.length })}</button>` : `<button type="button" class="btn" id="cxClose"><svg class="ic"><use href="#${endIc}"/></svg> ${endTxt}</button>`);
       $('cxBtns').innerHTML = btns.join('');
       const eq = $('cxEquip'); if (eq) eq.addEventListener('click', () => { equip(o.kind, o.id); eq.disabled = true; eq.innerHTML = `<svg class="ic"><use href="#i-check"/></svg> ${tx('equipped')}`; try { Sound.pop(); } catch (e) {} });
       const nx = $('cxNext'); if (nx) nx.addEventListener('click', () => { close(true); setTimeout(() => open(pausedByChest), 280); });
       const cl = $('cxClose'); if (cl) cl.addEventListener('click', () => close());
+      const ex = $('cxExtra'); if (ex) ex.addEventListener('click', () => extraCard(ex));
       phase = 'done';
-    }, 900);
+    }
+  }
+  function extraCard(btn) {
+    if (phase !== 'done') return;
+    phase = 'ad'; btn.disabled = true; btn.querySelector('small').textContent = tx('adLoading');
+    try { Sound.stopMusic(); Sound.setAdAudio(false); } catch (e) {}
+    PG.rewardedResult('chest_extra').then(r => {
+      try { Sound.setAdAudio(true); } catch (e) {}
+      if (r !== 'rewarded') { phase = 'done'; btn.querySelector('small').textContent = tx(r === 'failed' ? 'extraFail' : 'extraSkip'); btn.disabled = r === 'failed'; return; }
+      try { Stats.add('ads'); } catch (e) {}
+      phase = 'pick2'; $('cxHint').textContent = tx('extraPick'); $('cxBtns').innerHTML = '';
+      [...$('cxCards').children].forEach((c, k) => {
+        if (k === chosen) return;
+        c.classList.remove('other'); c.classList.add('pickable');
+        c.addEventListener('click', () => {
+          if (phase !== 'pick2') return;
+          phase = 'reveal'; const o2 = cur.offers[k]; apply(o2); save(); render();
+          c.classList.remove('pickable'); c.classList.add('chosen');
+          [...$('cxCards').children].forEach((d, j) => { if (j !== chosen && j !== k) { d.classList.remove('pickable'); d.classList.add('other'); } });
+          try { Sound.sfx('record', 0.9); } catch (e) {}
+          confetti(c, RAR[o2.r].c, ORDER.indexOf(o2.r));
+          setTimeout(() => endButtons(o2, false), 500);
+        }, { once: true });
+      });
+    });
   }
   function confetti(el, col, lvl) {
     const r = el.getBoundingClientRect(), n = 18 + lvl * 14, box = $('chestModal');
@@ -541,6 +575,11 @@ window.Chests = (() => {
 .cx-card.chosen .cx-front{animation:cxGlow 1.2s ease-in-out infinite}
 @keyframes cxGlow{50%{box-shadow:0 0 40px var(--c)}}
 .cx-card.other{opacity:.55;filter:saturate(.6)}
+.cx-card.pickable{cursor:pointer;animation:cxPick 1s ease-in-out infinite}
+@keyframes cxPick{50%{transform:translateY(-6px)}}
+.cx-extra{display:flex;align-items:center;gap:8px;border-color:#ff2fd0!important;box-shadow:0 0 12px rgba(255,47,208,.5)!important;text-align:left}
+.cx-extra span{display:flex;flex-direction:column;gap:2px}
+.cx-extra small{font-family:var(--fb,inherit);font-size:11px;letter-spacing:0;font-weight:400;opacity:.85}
 .cx-conf{position:fixed;z-index:60;width:7px;height:7px;border-radius:2px;background:var(--c);box-shadow:0 0 6px var(--c);pointer-events:none;animation:cxConf 1s ease-out forwards}
 @keyframes cxConf{to{transform:translate(var(--x),var(--y)) rotate(360deg);opacity:0}}
 #cxBtns{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}

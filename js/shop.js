@@ -29,6 +29,7 @@ window.Shop = (() => {
   const nm = o => o[L()] || o.en;
   const MAX_T = 900;
 
+  const AD_COINS = 60, AD_COOLDOWN = 180;   // CatJer offerts par pub récompensée ; délai entre deux (secondes)
   const ITEMS = {
     coin2:  { price: 120, kind: 'timed', sec: 180, ic: 'i-catjer', col: '#ffc21a', n: { fr: 'CatJer ×2', en: 'CatJer ×2' }, d: { fr: 'Chaque pièce ramassée compte double pendant 3 minutes de jeu.', en: 'Every coin you pick up counts double for 3 minutes of play.' } },
     magnet: { price: 100, kind: 'timed', sec: 180, ic: 'i-magnet', col: '#ff2fd0', n: { fr: 'Aimant', en: 'Magnet' }, d: { fr: 'Les pièces sont attirées vers toi pendant 3 minutes de jeu.', en: 'Coins fly toward you for 3 minutes of play.' } },
@@ -39,16 +40,16 @@ window.Shop = (() => {
   };
   const TX = {
     fr: { title: 'BOUTIQUE', wallet: 'Ta réserve', buy: 'ACHETER', missing: 'Il manque {n}', bought: 'Acheté !', active: 'Actif : {t}', stock: 'En réserve : {n}', time3: '3 min de jeu', once: 'Pour une partie',
-      now: 'Tout de suite', note: 'Les 3 minutes ne s\'écoulent que pendant que tu joues. Les effets démarrent à ta prochaine partie.', shop: 'BOUTIQUE', used: 'Boutique : bouclier de départ utilisé', max: 'Maximum atteint' },
+      now: 'Tout de suite', adTitle: 'CatJer gratuits', adDesc: 'Regarde une pub jusqu\'au bout et gagne {n} CatJer.', adBtn: 'REGARDER UNE PUB · +{n}', adWait: 'De nouveau dans {t}', adLoading: 'Chargement de la pub…', adFail: 'Aucune pub disponible pour le moment.', adSkip: 'La pub n\'a pas été vue jusqu\'au bout : pas de récompense.', adOk: '+{n} CatJer !', note: 'Les 3 minutes ne s\'écoulent que pendant que tu joues. Les effets démarrent à ta prochaine partie.', shop: 'BOUTIQUE', used: 'Boutique : bouclier de départ utilisé', max: 'Maximum atteint' },
     en: { title: 'SHOP', wallet: 'Your purse', buy: 'BUY', missing: '{n} missing', bought: 'Bought!', active: 'Active: {t}', stock: 'In stock: {n}', time3: '3 min of play', once: 'For one run',
-      now: 'Right away', note: 'The 3 minutes only run while you play. Effects start at your next run.', shop: 'SHOP', used: 'Shop: starting shield used', max: 'Maximum reached' },
+      now: 'Right away', adTitle: 'Free CatJer', adDesc: 'Watch an ad to the end and get {n} CatJer.', adBtn: 'WATCH AN AD · +{n}', adWait: 'Again in {t}', adLoading: 'Loading the ad…', adFail: 'No ad available right now.', adSkip: 'The ad was not watched to the end: no reward.', adOk: '+{n} CatJer!', note: 'The 3 minutes only run while you play. Effects start at your next run.', shop: 'SHOP', used: 'Shop: starting shield used', max: 'Maximum reached' },
   };
   const tx = (k, v) => { let s = (TX[L()] || TX.en)[k] || k; if (v) s = s.replace(/\{(\w+)\}/g, (m, x) => (x in v ? v[x] : m)); return s; };
   const fmt = n => { try { return fmtNum(n); } catch (e) { return String(n); } };
   const mmss = s => { s = Math.ceil(s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 
   /* ---------- Sauvegarde ---------- */
-  const DEF = () => ({ v: 1, t: { coin2: 0, magnet: 0, invuln: 0 }, stock: { chance: 0, shield: 0 }, bought: 0 });
+  const DEF = () => ({ v: 1, t: { coin2: 0, magnet: 0, invuln: 0 }, stock: { chance: 0, shield: 0 }, bought: 0, adAt: 0 });
   let S = DEF();
   function load() {
     try { const d = JSON.parse(PG.store.get('sp_shop', '') || 'null'); if (d && typeof d === 'object') { const def = DEF(); S = Object.assign(def, d); S.t = Object.assign(def.t, d.t || {}); S.stock = Object.assign(def.stock, d.stock || {}); } } catch (e) { S = DEF(); }
@@ -97,10 +98,29 @@ window.Shop = (() => {
     if (id === 'chest') { close(); setTimeout(() => { try { Chests.grant(); } catch (e) {} }, 300); }   // le coffre s'ouvre au menu / en fin de partie, ou en pause
   }
 
+  /* ---------- CatJer gratuits (pub récompensée, facultative — règles 2.2.1 à 2.2.5) ---------- */
+  let adBusy = false, adMsg = '', adMsgOk = false;
+  const adWait = () => Math.max(0, AD_COOLDOWN - (Date.now() - (S.adAt || 0)) / 1000);
+  function watchAd() {
+    if (adBusy || adWait() > 0 || !PG.rewardedSupported()) return;
+    adBusy = true; adMsg = tx('adLoading'); adMsgOk = true; renderShop();
+    try { Sound.stopMusic(); Sound.setAdAudio(false); } catch (e) {}
+    PG.rewardedResult('free_coins').then(r => {
+      adBusy = false; try { Sound.setAdAudio(true); } catch (e) {}
+      if (r === 'rewarded') {
+        wallet += AD_COINS; PG.store.set('sp_wallet', String(wallet)); try { renderWallet(true); Stats.add('ads'); Sound.sfx('coin', 0.9, 1.2); } catch (e) {}
+        S.adAt = Date.now(); save(); adMsg = tx('adOk', { n: AD_COINS }); adMsgOk = true;
+      } else { adMsg = tx(r === 'failed' ? 'adFail' : 'adSkip'); adMsgOk = false; }
+      if ($('shopModal').classList.contains('open')) renderShop();
+    });
+  }
+  let adTimer = 0;
+
   /* ---------- Fenêtre ---------- */
   let shopPaused = false;
   function open() {
     if (document.querySelector('.modal.open')) return;
+    adMsg = '';
     try { if (state === 'dying' || state === 'quiz') return; if (state === 'play') { holding = false; pause(true); shopPaused = true; } } catch (e) {}   // en pleine partie : pause
     renderShop();
     const m = $('shopModal'); m.classList.remove('hidden', 'closing'); void m.offsetWidth; m.classList.add('open'); document.body.classList.add('modal-open');
@@ -119,7 +139,18 @@ window.Shop = (() => {
     let w = 0; try { w = wallet; } catch (e) {}
     $('shopWallet').innerHTML = `<svg class="ic"><use href="#i-catjer"/></svg> ${tx('wallet')} <b>${fmt(w)}</b>`;
     $('shopNote').textContent = tx('note');
-    $('shopList').innerHTML = Object.keys(ITEMS).map(id => {
+    // Carte « CatJer gratuits » : seulement là où les pubs récompensées existent
+    let adCard = '';
+    if (PG.rewardedSupported()) {
+      const wt = adWait();
+      adCard = `<div class="sh-item ad" style="--c:#ff2fd0">
+        <div class="sh-ic"><svg class="ic"><use href="#i-video"/></svg></div>
+        <div class="sh-txt"><b>${tx('adTitle')}</b><small>${tx('adDesc', { n: AD_COINS })}</small>${adMsg ? `<span class="sh-badge ${adMsgOk ? 'on' : 'bad'}">${adMsg}</span>` : ''}</div>
+        <button type="button" class="sh-buy sh-ad" id="shopAd" ${adBusy || wt > 0 ? 'disabled' : ''}>${wt > 0 ? tx('adWait', { t: mmss(wt) }) : `<svg class="ic"><use href="#i-video"/></svg>${tx('adBtn', { n: AD_COINS })}`}</button>
+      </div>`;
+      clearInterval(adTimer); if (wt > 0) adTimer = setInterval(() => { if (!$('shopModal').classList.contains('open') || adWait() <= 0) { clearInterval(adTimer); if ($('shopModal').classList.contains('open')) renderShop(); } else { const b = $('shopAd'); if (b) b.textContent = tx('adWait', { t: mmss(adWait()) }); } }, 1000);
+    }
+    $('shopList').innerHTML = adCard + Object.keys(ITEMS).map(id => {
       const it = ITEMS[id], ok = canBuy(id), full = it.kind === 'timed' && S.t[id] + it.sec > MAX_T;
       const badge = it.kind === 'timed' ? (S.t[id] > 0 ? `<span class="sh-badge on">${tx('active', { t: mmss(S.t[id]) })}</span>` : `<span class="sh-badge">${tx('time3')}</span>`)
         : it.kind === 'stock' ? (S.stock[id] > 0 ? `<span class="sh-badge on">${tx('stock', { n: S.stock[id] })}</span>` : `<span class="sh-badge">${tx('once')}</span>`)
@@ -132,7 +163,8 @@ window.Shop = (() => {
         ${justBought === id ? `<span class="sh-done">${tx('bought')}</span>` : ''}
       </div>`;
     }).join('');
-    $('shopList').querySelectorAll('.sh-buy').forEach(b => b.addEventListener('click', () => buy(b.dataset.id)));
+    $('shopList').querySelectorAll('.sh-buy[data-id]').forEach(b => b.addEventListener('click', () => buy(b.dataset.id)));
+    const ab = $('shopAd'); if (ab) ab.addEventListener('click', watchAd);
   }
 
   /* ---------- HUD et boutons ---------- */
@@ -177,6 +209,8 @@ window.Shop = (() => {
 .sh-buy{display:inline-flex;align-items:center;gap:4px;padding:9px 12px;border-radius:10px;border:2px solid #ffc21a;background:linear-gradient(180deg,#ffd34d,#ff9d00);color:#1a0b00;font-family:var(--fh);font-weight:900;font-size:11px;letter-spacing:.5px;cursor:pointer;white-space:nowrap}
 .sh-buy .ic{width:14px;height:14px}
 .sh-buy:disabled{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.2);color:#9a8cbf;cursor:default}
+.sh-ad{border-color:#ff2fd0;background:linear-gradient(180deg,#ff6be0,#c21fa8);color:#fff}
+.sh-badge.bad{color:#ffb3c0;border-color:rgba(255,42,74,.6)}
 .sh-done{position:absolute;right:12px;top:-9px;padding:1px 8px;border-radius:8px;background:#39ff88;color:#0b0418;font-family:var(--fh);font-size:10px;font-weight:900}
 #shopNote{margin-top:8px;font-size:12px;color:#a99ad0}
 @media (max-width:480px){.sh-item{grid-template-columns:auto 1fr;}.sh-buy{grid-column:1/-1;justify-content:center}.sh-ic{width:40px;height:40px}}

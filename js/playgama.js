@@ -120,10 +120,24 @@ window.PG = (() => {
   }
   const rewarded = (placement) => rewardedResult(placement).then(r => r === 'rewarded');
 
+  // ---- Bannière (écrans sans action uniquement : menu, fin de partie, pause) ----
+  // Absente sur le site Playgama lui-même, affichée sur les plateformes partenaires qui la gèrent.
+  let bannerOn = false, bannerListen = false;
+  const bannerSupported = () => { try { return ready && !!B().advertisement.isBannerSupported; } catch (e) { return false; } };
+  function banner(show, placement) {
+    if (!bannerSupported()) return;
+    const b = B();
+    if (!bannerListen) { bannerListen = true; try { b.advertisement.on(b.EVENT_NAME.BANNER_STATE_CHANGED, st => { if (st === 'failed' || st === 'hidden') document.body.classList.remove('pg-banner'); if (st === 'shown') document.body.classList.add('pg-banner'); }); } catch (e) {} }
+    try {
+      if (show && !bannerOn) { bannerOn = true; document.body.classList.add('pg-banner'); b.advertisement.showBanner('bottom', placement || 'menu'); }
+      else if (!show && bannerOn) { bannerOn = false; document.body.classList.remove('pg-banner'); b.advertisement.hideBanner(); }
+    } catch (e) { bannerOn = false; document.body.classList.remove('pg-banner'); }
+  }
+
   return {
     init, store, flush,
     lbType, lbVisible, setScore, getEntries, showNativePopup,
-    interstitial, rewarded, rewardedResult, rewardedSupported,
+    interstitial, rewarded, rewardedResult, rewardedSupported, banner, bannerSupported,
     get ready() { return ready; },
     get paused() { return paused; },
     get audioAllowed() { return audioOn; },

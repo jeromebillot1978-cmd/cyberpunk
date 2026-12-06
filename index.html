@@ -336,6 +336,8 @@ button.pilot small{font-family:var(--fh);font-size:10px;letter-spacing:1px;color
    ========================================================= */
 .sc-win{max-width:520px}
 .sc-win .modal-title{text-shadow:0 0 8px var(--cyan),0 0 22px var(--violet)}
+/* Bannière Playgama affichée en bas : on réserve sa place pour qu'elle ne recouvre aucun bouton */
+body.pg-banner .screen{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 110px)}
 .hub-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px auto 0;max-width:380px}
 .hub-btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 10px;border-radius:12px;cursor:pointer;font-family:var(--fh);font-weight:900;font-size:13px;letter-spacing:1.5px;color:#fff;
   border:2px solid var(--cyan);background:linear-gradient(180deg,rgba(0,240,255,.18),rgba(0,240,255,.05));box-shadow:0 0 14px rgba(0,240,255,.4);transition:transform .15s}
@@ -799,13 +801,13 @@ body:not(.touch) .touch-only{display:none!important}
 
 </div>
 
-<script src="js/playgama.js?v=20261206e"></script>
-<script src="js/i18n.js?v=20261206e"></script>
-<script src="js/block-puzzle.js?v=20261206e"></script>
-<script src="js/neon-hack.js?v=20261206e"></script>
-<script src="js/mini-games.js?v=20261206e"></script>
-<script src="js/chests.js?v=20261206e"></script>
-<script src="js/shop.js?v=20261206e"></script>
+<script src="js/playgama.js?v=20261206f"></script>
+<script src="js/i18n.js?v=20261206f"></script>
+<script src="js/block-puzzle.js?v=20261206f"></script>
+<script src="js/neon-hack.js?v=20261206f"></script>
+<script src="js/mini-games.js?v=20261206f"></script>
+<script src="js/chests.js?v=20261206f"></script>
+<script src="js/shop.js?v=20261206f"></script>
 <!-- Code du jeu : exécuté par js/boot.js une fois le SDK Playgama initialisé -->
 <script type="text/plain" id="gameCode">
 'use strict';
@@ -2862,11 +2864,20 @@ buildDiffCards(); runMinOrder=D().order; renderDiffUI();
 window.addEventListener('resize',resize);
 resize();
 if(document.fonts&&document.fonts.ready) document.fonts.ready.then(buildBackground); // redessine les enseignes avec la police néon
+/* Bannière Playgama : seulement sur un écran sans action (menu, fin de partie, pause), jamais en jeu
+   ni par-dessus une fenêtre (règles 2.1.3, 2.3.2). Un espace est réservé en bas pour ne cacher aucun bouton. */
+let bannerT=0;
+function syncBanner(dt){
+  bannerT-=dt; if(bannerT>0) return; bannerT=0.4;
+  const idle=(state==='menu'||state==='over'||(state==='paused'&&!$('pauseScreen').classList.contains('hidden')))&&!document.querySelector('.modal.open')&&!settingsOpen()&&!Ads.showing&&!Bonus.busy;
+  PG.banner(idle, state==='over'?'game_over':state==='paused'?'pause':'menu');
+}
 function frame(now){
   requestAnimationFrame(frame);
   let dt=(now-last)/1000; last=now; if(dt>0.05) dt=0.05; if(dt<0) dt=0;
   if(state!=='paused') update(dt);
   render();
+  syncBanner(dt);
 }
 requestAnimationFrame(frame);
 
@@ -2928,6 +2939,6 @@ PG.onPause(p=>{ if(p){ pause(true); Sound.stopMusic(); SecondChance.pause(); } e
 PG.onAudio(on=>Sound.setPlatformAudio(on));
 Sound.setPlatformAudio(PG.audioAllowed);
 </script>
-<script src="js/boot.js?v=20261206e"></script>
+<script src="js/boot.js?v=20261206f"></script>
 </body>
 </html>

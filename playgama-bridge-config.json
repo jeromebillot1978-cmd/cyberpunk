@@ -43,9 +43,29 @@
                 },
                 {
                     "id": "retry_challenge"
+                },
+                {
+                    "id": "free_coins"
+                },
+                {
+                    "id": "chest_extra"
                 }
             ],
             "preloadOnStart": "start_bonus"
+        },
+        "banner": {
+            "placementFallback": "menu",
+            "placements": [
+                {
+                    "id": "menu"
+                },
+                {
+                    "id": "game_over"
+                },
+                {
+                    "id": "pause"
+                }
+            ]
         }
     }
 }
