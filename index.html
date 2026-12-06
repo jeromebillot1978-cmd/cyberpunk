@@ -338,10 +338,11 @@ button.pilot small{font-family:var(--fh);font-size:10px;letter-spacing:1px;color
 .sc-win .modal-title{text-shadow:0 0 8px var(--cyan),0 0 22px var(--violet)}
 .reset-box{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.1)}
 .btn-danger{border-color:#ff2a4a!important;color:#ffb3c0!important;box-shadow:0 0 10px rgba(255,42,74,.35)!important}
-.reset-confirm{margin-top:10px;padding:10px;border-radius:10px;border:1px solid rgba(255,42,74,.6);background:rgba(255,42,74,.08)}
-.reset-confirm.hidden{display:none}
-.reset-confirm p{margin:0 0 8px;font-size:14px;line-height:1.35;color:#ffd6dd}
-.reset-row{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+#resetModal{z-index:40}
+.reset-win{max-width:440px;text-align:center;border-color:#ff2a4a!important;box-shadow:0 0 40px rgba(255,42,74,.45)!important}
+.reset-win .modal-kicker{color:#ff8fa3}
+.reset-win p{margin:12px 0 14px;font-size:15px;line-height:1.4;color:#ffd6dd}
+.reset-row{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
 .reset-row .btn2{margin-top:0}
 .sc-sub{margin-top:10px;font-family:var(--fh);font-size:11px;letter-spacing:2px;color:#d9c8ff}
 .sc-chances{display:flex;align-items:center;gap:12px;margin-top:10px;padding:9px 12px;border-radius:10px;background:rgba(0,240,255,.07);border:1px solid rgba(0,240,255,.35)}
@@ -619,17 +620,23 @@ body:not(.touch) .touch-only{display:none!important}
       </div>
       <div class="reset-box">
         <button class="btn2 btn-danger" id="btnReset"><svg class="ic"><use href="#i-replay"/></svg> <span data-i18n="set.reset"></span></button>
-        <div class="reset-confirm hidden" id="resetConfirm">
-          <p data-i18n="set.resetQ"></p>
-          <div class="reset-row"><button class="btn2 btn-danger" id="btnResetYes"><span data-i18n="set.resetYes"></span></button><button class="btn2" id="btnResetNo"><span data-i18n="set.resetNo"></span></button></div>
-        </div>
-        <div class="note" id="resetMsg"></div>
       </div>
       <button class="btn" id="btnCloseSettings"><svg class="ic"><use href="#i-check"/></svg> <span data-i18n="btn.close"></span></button>
     </div>
   </div>
 
   <div id="tip"></div>
+
+  <!-- Confirmation « Réinitialiser le jeu » (fenêtre centrée, toujours visible) -->
+  <div id="resetModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="resetTitle">
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-win reset-win">
+      <div class="modal-kicker"><svg class="ic"><use href="#i-alert"/></svg> <span data-i18n="settings.title"></span></div>
+      <div class="modal-title" id="resetTitle" data-i18n="set.reset"></div>
+      <p data-i18n="set.resetQ"></p>
+      <div class="reset-row"><button class="btn2 btn-danger" id="btnResetYes"><kbd class="kb-only">1</kbd> <span data-i18n="set.resetYes"></span></button><button class="btn2" id="btnResetNo" data-close><kbd class="kb-only">2</kbd> <span data-i18n="set.resetNo"></span></button></div>
+    </div>
+  </div>
 
   <!-- Game Over -->
   <div id="over" class="screen hidden">
@@ -2772,21 +2779,42 @@ $('btnMute').addEventListener('click',toggleMute);
 $('btnPlay').addEventListener('click',playPressed);
 // Revoir le tutoriel : il sera rejoué à la prochaine partie en Débutant, et les astuces réapparaîtront
 // Réinitialiser le jeu : efface scores, CatJer, coffres, collection, achats, statistiques, tutoriel (avec confirmation)
-$('btnReset').addEventListener('click',()=>{ Sound.init(); $('resetConfirm').classList.remove('hidden'); $('resetMsg').textContent=''; });
-$('btnResetNo').addEventListener('click',()=>$('resetConfirm').classList.add('hidden'));
+function openResetModal(){
+  Sound.init();
+  const m=$('resetModal'); m.classList.remove('hidden','closing'); void m.offsetWidth; m.classList.add('open'); document.body.classList.add('modal-open');
+  setTimeout(()=>$('btnResetNo').focus({preventScroll:true}),200);   // le choix par défaut ne détruit rien
+}
+function closeResetModal(){
+  const m=$('resetModal'); if(!m.classList.contains('open')) return;
+  m.classList.remove('open'); m.classList.add('closing');
+  setTimeout(()=>{ m.classList.add('hidden'); m.classList.remove('closing'); if(!document.querySelector('.modal.open')) document.body.classList.remove('modal-open'); },240);
+}
+$('btnReset').addEventListener('click',openResetModal);
+document.querySelectorAll('#resetModal [data-close]').forEach(b=>b.addEventListener('click',closeResetModal));
 $('btnResetYes').addEventListener('click',resetGame);
+window.addEventListener('keydown',e=>{
+  if(!$('resetModal').classList.contains('open')) return;
+  if(e.code==='Escape'||e.code==='Digit2'||e.code==='Numpad2'){ e.preventDefault(); e.stopPropagation(); closeResetModal(); }
+  else if(e.code==='Digit1'||e.code==='Numpad1'){ e.preventDefault(); e.stopPropagation(); resetGame(); }
+},true);
 function resetGame(){
-  // Partie en cours abandonnée : retour au menu
-  if(state!=='menu'){ SecondChance.closeNow(); tutStop(); hideTip(); Sound.stopMusic(); state='menu'; settingsResume=false;
-    $('hud').classList.add('hidden'); $('over').classList.add('hidden'); $('pauseScreen').classList.add('hidden'); $('btnPause').classList.add('hidden'); $('menu').classList.remove('hidden'); }
-  for(const d of DIFF_LIST){ store.set(bestKey(d.id),'0'); bests[d.id]=0; }
-  store.set('sp_best','0');
-  wallet=0; store.set('sp_wallet','0'); renderWallet(true);
-  seenTips={}; store.set('sp_tips','{}'); tutSeen=false; store.set('sp_tut','0');
-  Stats.reset(); Chests.reset(); Shop.reset(); SecondChance.resetBag();
-  PG.flush();
-  renderDiffUI(); updateHud(true); updateLifeHud();
-  $('resetConfirm').classList.add('hidden'); $('resetMsg').textContent=I18N.t('set.resetDone'); Sound.pop();
+  const step=(name,f)=>{ try{ f(); }catch(err){ console.error('Réinitialisation ('+name+') :',err); } };   // une étape en échec n'empêche pas les autres
+  // Partie en cours abandonnée, paramètres fermés : retour au menu
+  step('partie',()=>{ SecondChance.closeNow(); tutStop(); hideTip(); Sound.stopMusic(); });
+  state='menu'; settingsResume=false;
+  for(const id of ['hud','over','pauseScreen','btnPause','settings']) $(id).classList.add('hidden');
+  $('menu').classList.remove('hidden');
+  step('scores',()=>{ for(const d of DIFF_LIST){ store.set(bestKey(d.id),'0'); bests[d.id]=0; } store.set('sp_best','0'); });
+  step('catjer',()=>{ wallet=0; store.set('sp_wallet','0'); renderWallet(true); });
+  step('tutoriel',()=>{ seenTips={}; store.set('sp_tips','{}'); tutSeen=false; store.set('sp_tut','0'); });
+  step('stats',()=>Stats.reset());
+  step('coffres',()=>Chests.reset());
+  step('boutique',()=>Shop.reset());
+  step('mini-jeux',()=>SecondChance.resetBag());
+  step('sauvegarde',()=>PG.flush());
+  step('affichage',()=>{ renderDiffUI(); updateHud(true); updateLifeHud(); Chests.render(); });
+  closeResetModal();
+  showBanner(I18N.t('set.resetDone')); Sound.pop();
 }
 $('btnTutReset').addEventListener('click',()=>{
   tutSeen=false; store.set('sp_tut','0'); seenTips={}; store.set('sp_tips','{}');
