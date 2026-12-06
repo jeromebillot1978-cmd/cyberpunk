@@ -364,15 +364,19 @@ window.Chests = (() => {
   }
 
   /* ---------- Collection ---------- */
-  let tab = 'b';
+  let tab = 'b', colPaused = false;
   function openCollection() {
+    try { if (state === 'dying' || state === 'quiz') return; if (state === 'play') { holding = false; pause(true); colPaused = true; } } catch (e) {}   // en pleine partie : pause
     const m = $('colModal'); renderCollection();
     m.classList.remove('hidden', 'closing'); void m.offsetWidth; m.classList.add('open'); document.body.classList.add('modal-open');
   }
   function closeCollection() {
     const m = $('colModal'); if (!m.classList.contains('open')) return;
     m.classList.remove('open'); m.classList.add('closing');
-    setTimeout(() => { m.classList.add('hidden'); m.classList.remove('closing'); if (!document.querySelector('.modal.open')) document.body.classList.remove('modal-open'); }, 240);
+    setTimeout(() => {
+      m.classList.add('hidden'); m.classList.remove('closing'); if (!document.querySelector('.modal.open')) document.body.classList.remove('modal-open');
+      if (colPaused) { colPaused = false; try { if (state === 'paused') { resume(); P.invuln = Math.max(P.invuln, 1.5); } } catch (e) {} }   // reprise de la partie
+    }, 240);
   }
   function renderCollection() {
     $('colTitle').textContent = tx('collection');
@@ -630,7 +634,7 @@ window.Chests = (() => {
   return {
     init, tick, render, open, openCollection, skin, world, fx, startRun, onGameOver, powerBonus,
     get pending() { return S.pending.length; },
-    get pausing() { return pausedByChest; },   // partie en pause à cause d'un coffre ouvert
+    get pausing() { return pausedByChest || colPaused; },   // partie en pause à cause d'un coffre ouvert
     // Coffre acheté à la boutique : même rareté que le prochain coffre, ouvert tout de suite
     grant() { S.pending.push({ t: tierFor(S.n), num: 0, bonus: true }); save(); render(); if (canOpen()) open(); },
     // Réinitialisation complète (paramètres)

@@ -94,12 +94,14 @@ window.Shop = (() => {
     S.bought++; save();
     try { Sound.sfx('coin', 0.8, 1.2); } catch (e) {}
     renderShop(id); render();
-    if (id === 'chest') { close(); setTimeout(() => { try { Chests.grant(); } catch (e) {} }, 300); }
+    if (id === 'chest') { close(); setTimeout(() => { try { Chests.grant(); } catch (e) {} }, 300); }   // le coffre s'ouvre au menu / en fin de partie, ou en pause
   }
 
   /* ---------- Fenêtre ---------- */
+  let shopPaused = false;
   function open() {
     if (document.querySelector('.modal.open')) return;
+    try { if (state === 'dying' || state === 'quiz') return; if (state === 'play') { holding = false; pause(true); shopPaused = true; } } catch (e) {}   // en pleine partie : pause
     renderShop();
     const m = $('shopModal'); m.classList.remove('hidden', 'closing'); void m.offsetWidth; m.classList.add('open'); document.body.classList.add('modal-open');
     try { Sound.init(); } catch (e) {}
@@ -107,7 +109,10 @@ window.Shop = (() => {
   function close() {
     const m = $('shopModal'); if (!m.classList.contains('open')) return;
     m.classList.remove('open'); m.classList.add('closing');
-    setTimeout(() => { m.classList.add('hidden'); m.classList.remove('closing'); if (!document.querySelector('.modal.open')) document.body.classList.remove('modal-open'); }, 240);
+    setTimeout(() => {
+      m.classList.add('hidden'); m.classList.remove('closing'); if (!document.querySelector('.modal.open')) document.body.classList.remove('modal-open');
+      if (shopPaused) { shopPaused = false; try { if (state === 'paused') { resume(); P.invuln = Math.max(P.invuln, 1.5); } } catch (e) {} }   // reprise de la partie
+    }, 240);
   }
   function renderShop(justBought) {
     $('shopTitle').textContent = tx('title');
@@ -196,5 +201,5 @@ window.Shop = (() => {
   }
   function init() { load(); initUI(); render(); }
 
-  return { init, tick, frame, coinMul, startRun, extra, useExtra, open, render, reset, _state: () => JSON.parse(JSON.stringify(S)) };
+  return { init, tick, frame, coinMul, startRun, extra, useExtra, open, render, reset, get pausing() { return shopPaused; }, _state: () => JSON.parse(JSON.stringify(S)) };
 })();
