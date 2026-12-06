@@ -791,13 +791,13 @@ body:not(.touch) .touch-only{display:none!important}
 
 </div>
 
-<script src="js/playgama.js"></script>
-<script src="js/i18n.js"></script>
-<script src="js/block-puzzle.js"></script>
-<script src="js/neon-hack.js"></script>
-<script src="js/mini-games.js"></script>
-<script src="js/chests.js"></script>
-<script src="js/shop.js"></script>
+<script src="js/playgama.js?v=20261206c"></script>
+<script src="js/i18n.js?v=20261206c"></script>
+<script src="js/block-puzzle.js?v=20261206c"></script>
+<script src="js/neon-hack.js?v=20261206c"></script>
+<script src="js/mini-games.js?v=20261206c"></script>
+<script src="js/chests.js?v=20261206c"></script>
+<script src="js/shop.js?v=20261206c"></script>
 <!-- Code du jeu : exécuté par js/boot.js une fois le SDK Playgama initialisé -->
 <script type="text/plain" id="gameCode">
 'use strict';
@@ -2424,8 +2424,9 @@ const Bonus=(()=>{
   };
 })();
 
-Chests.init();   // Coffres Mystère (js/chests.js) : fenêtres, sauvegarde, barres de progression
-Shop.init();     // Boutique (js/shop.js) : achats avec les CatJer
+// Modules facultatifs : une erreur dans l'un d'eux ne doit jamais empêcher le jeu de démarrer
+try{ Chests.init(); }catch(e){ console.error('Coffres Mystère :',e); }   // js/chests.js : fenêtres, sauvegarde, barres de progression
+try{ Shop.init(); }catch(e){ console.error('Boutique :',e); }            // js/shop.js : achats avec les CatJer
 
 function updatePlay(dt){
   const d=D();
@@ -2919,6 +2920,6 @@ PG.onPause(p=>{ if(p){ pause(true); Sound.stopMusic(); SecondChance.pause(); } e
 PG.onAudio(on=>Sound.setPlatformAudio(on));
 Sound.setPlatformAudio(PG.audioAllowed);
 </script>
-<script src="js/boot.js"></script>
+<script src="js/boot.js?v=20261206c"></script>
 </body>
 </html>

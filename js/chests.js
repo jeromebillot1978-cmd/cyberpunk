@@ -406,15 +406,16 @@ window.Chests = (() => {
     const g = gap(S.n), pct = Math.min(99, Math.floor(S.prog / g * 100)), left = (g - S.prog) / rate();
     const nextR = tierFor(S.n), n = S.pending.length;
     const h = $('chestHud');
-    if (h) { h.querySelector('span').textContent = tx('nextShort', { p: pct }); h.querySelector('i').style.width = pct + '%'; h.style.setProperty('--tc', RAR[nextR].c); }
+    if (h && h.querySelector('span') && h.querySelector('i')) { h.querySelector('span').textContent = tx('nextShort', { p: pct }); h.querySelector('i').style.width = pct + '%'; h.style.setProperty('--tc', RAR[nextR].c); }
     for (const id of ['chestMenu', 'chestOver']) {
       const el = $(id); if (!el) continue;
+      const q = sel => el.querySelector(sel) || { style: {}, classList: { toggle() {} }, querySelector: () => ({}) };   // élément absent : rien ne casse
       el.style.setProperty('--tc', RAR[nextR].c);
-      el.querySelector('.cp-txt').textContent = tx('left', { t: fmtLeft(left) });
-      el.querySelector('.cp-pct').textContent = tx('next', { p: pct });
-      el.querySelector('.cp-bar i').style.width = pct + '%';
-      el.querySelector('.cp-tier').innerHTML = tx('nextTier', { r: rarPill(nextR) });
-      const ob = el.querySelector('.cp-open'); ob.classList.toggle('hidden', !n); ob.querySelector('span').textContent = n > 1 ? tx('openN', { n }) : tx('open');
+      q('.cp-txt').textContent = tx('left', { t: fmtLeft(left) });
+      q('.cp-pct').textContent = tx('next', { p: pct });
+      q('.cp-bar i').style.width = pct + '%';
+      q('.cp-tier').innerHTML = tx('nextTier', { r: rarPill(nextR) });
+      const ob = q('.cp-open'); ob.classList.toggle('hidden', !n); ob.querySelector('span').textContent = n > 1 ? tx('openN', { n }) : tx('open');
     }
   }
 
