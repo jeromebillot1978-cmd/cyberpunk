@@ -631,6 +631,10 @@ window.Chests = (() => {
     init, tick, render, open, openCollection, skin, world, fx, startRun, onGameOver, powerBonus,
     get pending() { return S.pending.length; },
     get pausing() { return pausedByChest; },   // partie en pause à cause d'un coffre ouvert
+    // Coffre acheté à la boutique : même rareté que le prochain coffre, ouvert tout de suite
+    grant() { S.pending.push({ t: tierFor(S.n), num: 0, bonus: true }); save(); render(); if (canOpen()) open(); },
+    // Réinitialisation complète (paramètres)
+    reset() { S = DEF(); save(); render(); try { buildBackground(); } catch (e) {} },
     // Pour les tests automatiques et le réglage de l'équilibrage
     _state: () => JSON.parse(JSON.stringify(S)), _gap: gap, _tier: tierFor, _draw3: draw3, _rate: rate,
     _reload() { load(); render(); try { buildBackground(); } catch (e) {} },   // relit la sauvegarde (tests)

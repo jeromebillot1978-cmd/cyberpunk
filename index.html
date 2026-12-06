@@ -336,6 +336,13 @@ button.pilot small{font-family:var(--fh);font-size:10px;letter-spacing:1px;color
    ========================================================= */
 .sc-win{max-width:520px}
 .sc-win .modal-title{text-shadow:0 0 8px var(--cyan),0 0 22px var(--violet)}
+.reset-box{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.1)}
+.btn-danger{border-color:#ff2a4a!important;color:#ffb3c0!important;box-shadow:0 0 10px rgba(255,42,74,.35)!important}
+.reset-confirm{margin-top:10px;padding:10px;border-radius:10px;border:1px solid rgba(255,42,74,.6);background:rgba(255,42,74,.08)}
+.reset-confirm.hidden{display:none}
+.reset-confirm p{margin:0 0 8px;font-size:14px;line-height:1.35;color:#ffd6dd}
+.reset-row{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.reset-row .btn2{margin-top:0}
 .sc-sub{margin-top:10px;font-family:var(--fh);font-size:11px;letter-spacing:2px;color:#d9c8ff}
 .sc-chances{display:flex;align-items:center;gap:12px;margin-top:10px;padding:9px 12px;border-radius:10px;background:rgba(0,240,255,.07);border:1px solid rgba(0,240,255,.35)}
 .sc-chances.last{background:rgba(255,42,74,.1);border-color:rgba(255,42,74,.6)}
@@ -343,6 +350,10 @@ button.pilot small{font-family:var(--fh);font-size:10px;letter-spacing:1px;color
 .sc-pips i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-family:var(--fh);font-weight:900;font-size:12px;border:2px solid var(--cyan);color:var(--cyan);box-shadow:0 0 8px rgba(0,240,255,.5)}
 .sc-pips i.used{border-color:#4a3d66;color:#4a3d66;box-shadow:none;text-decoration:line-through}
 .sc-pips i.now{background:var(--cyan);color:#0b0418;animation:pipNow 1s ease-in-out infinite}
+.sc-pips i.bonus{border-color:#ffc21a;color:#ffc21a;box-shadow:0 0 8px rgba(255,194,26,.6)}
+.sc-pips i.bonus.now{background:#ffc21a;color:#1a0b00}
+.sc-chances.bonus{background:rgba(255,194,26,.1);border-color:rgba(255,194,26,.6)}
+.sc-chances.bonus .sc-ch-txt b{color:#ffd34d}
 .sc-chances.last .sc-pips i.now{background:#ff2a4a;border-color:#ff2a4a;color:#fff;box-shadow:0 0 12px #ff2a4a}
 @keyframes pipNow{50%{transform:scale(1.15)}}
 .sc-ch-txt{display:flex;flex-direction:column;text-align:left;gap:2px}
@@ -523,6 +534,7 @@ body:not(.touch) .touch-only{display:none!important}
       <div id="coinMsg" role="status" aria-live="polite"></div>
       <!-- Vie restante -->
       <div id="lifeHud"><svg class="ic"><use href="#i-heart"/></svg> <span id="lifeTxt"></span></div>
+      <div id="shopHud"></div>
       <div id="chestHud"><svg class="ic"><use href="#i-gift"/></svg><span></span><div class="bar"><i></i></div></div>
       <div id="powers">
         <div class="pw" id="pw-shield" style="color:#00e5ff"><svg class="ic"><use href="#i-shield"/></svg> <span data-i18n="pw.shield"></span> <div class="bar"><i></i></div></div>
@@ -563,7 +575,8 @@ body:not(.touch) .touch-only{display:none!important}
         <div class="cp-bar"><i></i></div>
         <div class="cp-meta"><span class="cp-pct"></span><span class="cp-tier"></span></div>
         <div class="cp-btns"><button type="button" class="btn2 cp-open hidden" data-chest-open><svg class="ic"><use href="#i-gift"/></svg> <span></span></button>
-        <button type="button" class="btn2 cp-col" data-chest-col><svg class="ic"><use href="#i-trophy"/></svg> <span></span></button></div>
+        <button type="button" class="btn2 cp-col" data-chest-col><svg class="ic"><use href="#i-trophy"/></svg> <span></span></button>
+        <button type="button" class="btn2 cp-shop" data-shop-open><svg class="ic"><use href="#i-catjer"/></svg> <span></span></button></div>
       </div>
       <div class="help kb-only" data-i18n-html="help.desktop"></div>
       <div class="help touch-only" data-i18n-html="help.touch"></div>
@@ -604,6 +617,14 @@ body:not(.touch) .touch-only{display:none!important}
         <div class="stat"><div class="lbl" data-i18n="st.rate"></div><div class="v" id="stRate">—</div></div>
         <div class="stat"><div class="lbl" data-i18n="st.ads"></div><div class="v" id="stAds">0</div></div>
       </div>
+      <div class="reset-box">
+        <button class="btn2 btn-danger" id="btnReset"><svg class="ic"><use href="#i-replay"/></svg> <span data-i18n="set.reset"></span></button>
+        <div class="reset-confirm hidden" id="resetConfirm">
+          <p data-i18n="set.resetQ"></p>
+          <div class="reset-row"><button class="btn2 btn-danger" id="btnResetYes"><span data-i18n="set.resetYes"></span></button><button class="btn2" id="btnResetNo"><span data-i18n="set.resetNo"></span></button></div>
+        </div>
+        <div class="note" id="resetMsg"></div>
+      </div>
       <button class="btn" id="btnCloseSettings"><svg class="ic"><use href="#i-check"/></svg> <span data-i18n="btn.close"></span></button>
     </div>
   </div>
@@ -634,7 +655,8 @@ body:not(.touch) .touch-only{display:none!important}
         <div class="cp-bar"><i></i></div>
         <div class="cp-meta"><span class="cp-pct"></span><span class="cp-tier"></span></div>
         <div class="cp-btns"><button type="button" class="btn2 cp-open hidden" data-chest-open><svg class="ic"><use href="#i-gift"/></svg> <span></span></button>
-        <button type="button" class="btn2 cp-col" data-chest-col><svg class="ic"><use href="#i-trophy"/></svg> <span></span></button></div>
+        <button type="button" class="btn2 cp-col" data-chest-col><svg class="ic"><use href="#i-trophy"/></svg> <span></span></button>
+        <button type="button" class="btn2 cp-shop" data-shop-open><svg class="ic"><use href="#i-catjer"/></svg> <span></span></button></div>
       </div>
       <div class="small kb-only" data-i18n="go.key"></div>
     </div>
@@ -750,6 +772,7 @@ body:not(.touch) .touch-only{display:none!important}
 <script src="js/neon-hack.js"></script>
 <script src="js/mini-games.js"></script>
 <script src="js/chests.js"></script>
+<script src="js/shop.js"></script>
 <!-- Code du jeu : exécuté par js/boot.js une fois le SDK Playgama initialisé -->
 <script type="text/plain" id="gameCode">
 'use strict';
@@ -1796,6 +1819,9 @@ function startGame(){
   if(cx.shield){ const v=PMAX.shield+Chests.powerBonus('shield'); if(P.shield<v){ P.shield=P.pmax.shield=v; } }
   if(cx.magnet){ const v=PMAX.magnet+Chests.powerBonus('magnet'); if(P.magnet<v){ P.magnet=P.pmax.magnet=v; } }
   if(cx.turbo){ P.turbo=P.pmax.turbo=3; }
+  const sh=Shop.startRun();                                                      // boutique : bouclier de départ
+  if(sh.shield){ const v=PMAX.shield+Chests.powerBonus('shield'); if(P.shield<v){ P.shield=P.pmax.shield=v; } if(!cx.msg) cx.msg=sh.msg; }
+  Shop.frame(P);
   spawnAcc=-250; nextSpacing=450; powerAcc=0; nextPower=rand(...d.powerDist)*0.8; lastSafeY=P.y;
   combo=0; comboTimer=0; recordAnnounced=false; newRecord=false; fwCount=0;
   idleTime=0;
@@ -1880,7 +1906,7 @@ function showBanner(text,cls=''){
      modifiée à la main est remise à zéro).
    ========================================================= */
 // HUD : secondes chances restantes dans la partie (3 au départ)
-function updateLifeHud(){ $('lifeTxt').textContent=I18N.t('hud.chances',{n:SecondChance.left(),m:SecondChance.MAX}); }
+function updateLifeHud(){ const ex=Shop.extra(); $('lifeTxt').textContent=I18N.t('hud.chances',{n:SecondChance.left(),m:SecondChance.MAX})+(ex>0?' +'+ex:''); }
 
 // Statistiques signées : secondes chances obtenues, défis joués/gagnés, pubs vues jusqu'au bout
 const Stats=(()=>{
@@ -1895,7 +1921,7 @@ const Stats=(()=>{
     $('stRate').title=v.won+' / '+v.played;
   }
   render();
-  return { add(k){ v[k]++; save(); }, get:()=>Object.assign({},v), render };
+  return { add(k){ v[k]++; save(); }, get:()=>Object.assign({},v), render, reset(){ v={chances:0,played:0,won:0,ads:0}; save(); } };
 })();
 
 // Instantané de la partie au moment du choc (pris avant que die() ne coupe les bonus)
@@ -1956,11 +1982,14 @@ const SecondChance=(()=>{
     hideTip(); $('btnPause').classList.add('hidden');
     $('scTitle').textContent=I18N.t('sc.title');
     // Chances : n° de la chance proposée (1 à 3) ; à la 3e, avertissement « dernière chance »
-    const n=chancesUsed()+1, last=n>=MAX_CHANCES;
-    $('scPips').innerHTML=Array.from({length:MAX_CHANCES},(_,i)=>`<i class="${i<n-1?'used':i===n-1?'now':''}">${i+1}</i>`).join('');
-    $('scChances').classList.toggle('last',last);
-    $('scChanceTxt').textContent=I18N.t('sc.chanceN',{n,m:MAX_CHANCES});
-    $('scChanceSub').textContent=I18N.t(last?'sc.chanceLast':'sc.chanceLeft',{k:MAX_CHANCES-n});
+    const n=chancesUsed()+1, ex=Shop.extra(), bonusNow=n>MAX_CHANCES;
+    const last=bonusNow?ex<=1:(n>=MAX_CHANCES&&ex===0);
+    $('scPips').innerHTML=Array.from({length:MAX_CHANCES},(_,i)=>`<i class="${i<n-1?'used':i===n-1?'now':''}">${i+1}</i>`).join('')
+      +(ex>0?`<i class="bonus ${bonusNow?'now':''}">+${ex}</i>`:'');
+    $('scChances').classList.toggle('last',last); $('scChances').classList.toggle('bonus',bonusNow);
+    $('scChanceTxt').textContent=bonusNow?I18N.t('sc.chanceBonus'):I18N.t('sc.chanceN',{n,m:MAX_CHANCES});
+    $('scChanceSub').textContent=bonusNow?I18N.t(ex>1?'sc.chanceBonusMore':'sc.chanceLast',{k:ex-1})
+      :n<MAX_CHANCES?I18N.t('sc.chanceLeft',{k:MAX_CHANCES-n}):I18N.t(ex>0?'sc.chanceThenBonus':'sc.chanceLast',{k:ex});
     // Ce que le joueur garde s'il gagne
     $('scScore').textContent=fmtNum(snap?snap.score:score); $('scCoins').textContent=fmtNum(snap?snap.coinsCount:coinsCount);
     $('scDist').textContent=Math.round((snap?snap.runDist:runDist)/10)+' m'; $('scLevel').textContent=snap?snap.level:level;
@@ -2009,7 +2038,9 @@ const SecondChance=(()=>{
   }
   function go(){
     if(mode!=='brief'||!briefTk) return; const tk=briefTk; briefTk=null;
-    if(chRun!==runId){ chRun=runId; chUsed=0; } chUsed++; updateLifeHud();   // une chance consommée (la reprise par pub ne compte pas)
+    if(chRun!==runId){ chRun=runId; chUsed=0; } chUsed++;                    // une chance consommée (la reprise par pub ne compte pas)
+    if(chUsed>MAX_CHANCES) Shop.useExtra();                                 // au-delà de 3 : mini-jeu bonus acheté en boutique
+    updateLifeHud();
     startPuzzle(tk);
   }
   $('scGo').addEventListener('click',go);
@@ -2189,7 +2220,8 @@ const SecondChance=(()=>{
   return { open, closeNow,
     pause(){ if(mode==='puzzle') BlockPuzzle.pause(); else if(mode==='hack') NeonHack.pause(); else if(mode==='mini') MiniGames.pause(); },
     resume(){ if(mode==='puzzle') BlockPuzzle.resume(); else if(mode==='hack') NeonHack.resume(); else if(mode==='mini') MiniGames.resume(); },
-    available:()=>chancesUsed()<MAX_CHANCES, left:()=>MAX_CHANCES-chancesUsed(), MAX:MAX_CHANCES };
+    available:()=>chancesUsed()<MAX_CHANCES||Shop.extra()>0, left:()=>Math.max(0,MAX_CHANCES-chancesUsed()), MAX:MAX_CHANCES,
+    resetBag(){ bag=[]; store.set('sp_mg','[]'); } };
 })();
 
 // Défi gagné : retour exactement à l'endroit du choc, avec score, CatJer, niveau et bonus actifs
@@ -2260,7 +2292,7 @@ function coinFx(kind,html){
 // Pièce bleue : +5 CatJer et un gros bonus de points (valeur affichée en jeu et dans le HUD)
 function collectBlue(c){
   const d=D(), cfg=SPECIAL.blue;
-  c.dead=true; combo++; comboTimer=1.4; coinsCount+=cfg.btc;
+  c.dead=true; combo++; comboTimer=1.4; coinsCount+=cfg.btc*Shop.coinMul();   // ×2 si acheté en boutique
   addPoints(cfg.raw); const shown=Math.round(cfg.raw*d.scoreMul);
   popup(c.x,c.y-18,'+'+shown+' '+I18N.t('p.bonus'),cfg.light,24); popup(c.x,c.y+16,'+'+cfg.btc+' CATJER','#ffe14d',18);
   burst(c.x,c.y,cfg.color,34); burst(c.x,c.y,'#ffffff',10);
@@ -2368,6 +2400,7 @@ const Bonus=(()=>{
 })();
 
 Chests.init();   // Coffres Mystère (js/chests.js) : fenêtres, sauvegarde, barres de progression
+Shop.init();     // Boutique (js/shop.js) : achats avec les CatJer
 
 function updatePlay(dt){
   const d=D();
@@ -2413,6 +2446,7 @@ function updatePlay(dt){
   if(holding) idleTime=0; else idleTime+=dt;
   Chests.tick(dt, idleTime<6);            // Coffres Mystère : seul le temps de jeu actif compte
   Chests.fx(dt, P);                       // effet de traînée équipé
+  Shop.tick(dt); Shop.frame(P);           // boutique : CatJer ×2, aimant, invincible (temps de jeu seulement)
   if(idleTime>AFK_PAUSE){ idleTime=0; pause(); showBanner(I18N.t('b.still')); return; }
   tutUpdate(dt);
   if(Tut.step<0){ // pas d'obstacle aléatoire pendant le tutoriel
@@ -2437,7 +2471,7 @@ function updatePlay(dt){
     if(circCirc(pc.x,pc.y,pc.r,c.x,c.y,c.r)||circRect(c.x,c.y,c.r,pr.x,pr.y,pr.w,pr.h)){
       if(c.kind==='blue'){ collectBlue(c); continue; }
       if(c.kind==='red'){ collectRed(c); continue; }
-      c.dead=true; combo++; comboTimer=1.4; coinsCount++; Tut.coins++;
+      c.dead=true; combo++; comboTimer=1.4; coinsCount+=Shop.coinMul(); Tut.coins++;   // ×2 si acheté en boutique
       const mult=Math.min(1+Math.floor(combo/5),4), raw=10*mult; addPoints(raw);
       const shown=Math.round(raw*d.scoreMul);
       popup(c.x,c.y-14,'+'+shown+(mult>1?' x'+mult:''),'#ffe14d',mult>1?20:17);
@@ -2737,6 +2771,23 @@ muteIcon();
 $('btnMute').addEventListener('click',toggleMute);
 $('btnPlay').addEventListener('click',playPressed);
 // Revoir le tutoriel : il sera rejoué à la prochaine partie en Débutant, et les astuces réapparaîtront
+// Réinitialiser le jeu : efface scores, CatJer, coffres, collection, achats, statistiques, tutoriel (avec confirmation)
+$('btnReset').addEventListener('click',()=>{ Sound.init(); $('resetConfirm').classList.remove('hidden'); $('resetMsg').textContent=''; });
+$('btnResetNo').addEventListener('click',()=>$('resetConfirm').classList.add('hidden'));
+$('btnResetYes').addEventListener('click',resetGame);
+function resetGame(){
+  // Partie en cours abandonnée : retour au menu
+  if(state!=='menu'){ SecondChance.closeNow(); tutStop(); hideTip(); Sound.stopMusic(); state='menu'; settingsResume=false;
+    $('hud').classList.add('hidden'); $('over').classList.add('hidden'); $('pauseScreen').classList.add('hidden'); $('btnPause').classList.add('hidden'); $('menu').classList.remove('hidden'); }
+  for(const d of DIFF_LIST){ store.set(bestKey(d.id),'0'); bests[d.id]=0; }
+  store.set('sp_best','0');
+  wallet=0; store.set('sp_wallet','0'); renderWallet(true);
+  seenTips={}; store.set('sp_tips','{}'); tutSeen=false; store.set('sp_tut','0');
+  Stats.reset(); Chests.reset(); Shop.reset(); SecondChance.resetBag();
+  PG.flush();
+  renderDiffUI(); updateHud(true); updateLifeHud();
+  $('resetConfirm').classList.add('hidden'); $('resetMsg').textContent=I18N.t('set.resetDone'); Sound.pop();
+}
 $('btnTutReset').addEventListener('click',()=>{
   tutSeen=false; store.set('sp_tut','0'); seenTips={}; store.set('sp_tips','{}');
   $('tutResetMsg').textContent=I18N.t('set.tutResetDone'); Sound.init(); Sound.pop();
