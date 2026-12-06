@@ -102,6 +102,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
   overflow-y:auto;padding:20px;z-index:5;
   background:radial-gradient(ellipse at center,rgba(20,5,45,.35),rgba(5,1,12,.55))}
+/* Contenu plus haut que l'écran : on garde le haut accessible au défilement (pas de titre coupé) */
+.screen{justify-content:safe center}
 #menu{justify-content:flex-start;padding-top:31vh;background:linear-gradient(180deg,transparent 0%,transparent 28%,rgba(5,1,12,.55) 60%)}
 .panel{position:relative;width:92%;max-width:440px;padding:22px 22px 20px;text-align:center;
   background:linear-gradient(160deg,rgba(25,8,55,.82),rgba(8,3,22,.88));
@@ -425,7 +427,7 @@ body:not(.touch) .touch-only{display:none!important}
 @media (max-height:820px) and (min-width:700px){ #menu .legend,#menu .small{display:none} #menu{padding-top:29vh} }
 /* Écrans paysage peu hauts (téléphone couché) */
 @media (max-height:520px) and (orientation:landscape){
-  #menu{padding-top:12px;justify-content:center;align-items:flex-end;padding-right:5vw;background:linear-gradient(90deg,transparent 40%,rgba(5,1,12,.6))}
+  #menu{padding-top:12px;justify-content:safe center;align-items:flex-end;padding-right:5vw;background:linear-gradient(90deg,transparent 40%,rgba(5,1,12,.6))}
   #menu .panel{max-width:380px;padding:14px}
   .legend,.small,#menu .help{display:none}
   .help{margin-top:8px}
@@ -465,6 +467,7 @@ body:not(.touch) .touch-only{display:none!important}
     <symbol id="i-rotate" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M2.5 9a8 8 0 0 1 3-4M21.5 15a8 8 0 0 1-3 4"/></symbol>
     <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5" fill="currentColor" fill-opacity=".35"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5" fill="currentColor" fill-opacity=".35"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></symbol>
     <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.3" fill="currentColor"/></symbol>
+    <symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M2 9h20M12 9v12M12 9c-1.5-4-6-5-6-2s4 2 6 2zM12 9c1.5-4 6-5 6-2s-4 2-6 2z"/></symbol>
     <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8.5"/><path d="M12 8.5V13l3 2M9.5 2.5h5"/></symbol>
     <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/></symbol>
     <symbol id="i-list" viewBox="0 0 24 24"><path d="M10 6h10M10 12h10M10 18h10"/><path d="M4 5l1.5-1v5M3.5 14.5a1.5 1.5 0 1 1 2.5 1L3.5 19H6.5" stroke-width="1.6"/></symbol>
@@ -488,6 +491,7 @@ body:not(.touch) .touch-only{display:none!important}
       <div id="coinMsg" role="status" aria-live="polite"></div>
       <!-- Vie restante -->
       <div id="lifeHud"><svg class="ic"><use href="#i-heart"/></svg> <span id="lifeTxt"></span></div>
+      <div id="chestHud"><svg class="ic"><use href="#i-gift"/></svg><span></span><div class="bar"><i></i></div></div>
       <div id="powers">
         <div class="pw" id="pw-shield" style="color:#00e5ff"><svg class="ic"><use href="#i-shield"/></svg> <span data-i18n="pw.shield"></span> <div class="bar"><i></i></div></div>
         <div class="pw" id="pw-magnet" style="color:#ff2fd0"><svg class="ic"><use href="#i-magnet"/></svg> <span data-i18n="pw.magnet"></span> <div class="bar"><i></i></div></div>
@@ -522,6 +526,13 @@ body:not(.touch) .touch-only{display:none!important}
       <div class="btnrow"><button class="btn" id="btnPlay"><svg class="ic"><use href="#i-play"/></svg> <span data-i18n="btn.play"></span></button>
       <button class="btn-ad hidden" data-adbtn="start" id="btnStartBonus"><svg class="ic"><use href="#i-video"/></svg><span><b data-i18n="ad.start"></b><small data-i18n="ad.startSub"></small></span></button>
       <button class="btn2 hidden" id="btnLeaderboard"><svg class="ic"><use href="#i-trophy"/></svg> <span data-i18n="btn.leaderboard"></span></button></div>
+      <div class="chest-prog" id="chestMenu">
+        <div class="cp-head"><svg class="ic"><use href="#i-gift"/></svg><span class="cp-txt"></span></div>
+        <div class="cp-bar"><i></i></div>
+        <div class="cp-meta"><span class="cp-pct"></span><span class="cp-tier"></span></div>
+        <div class="cp-btns"><button type="button" class="btn2 cp-open hidden" data-chest-open><svg class="ic"><use href="#i-gift"/></svg> <span></span></button>
+        <button type="button" class="btn2 cp-col" data-chest-col><svg class="ic"><use href="#i-trophy"/></svg> <span></span></button></div>
+      </div>
       <div class="help kb-only" data-i18n-html="help.desktop"></div>
       <div class="help touch-only" data-i18n-html="help.touch"></div>
       <div class="legend">
@@ -580,11 +591,19 @@ body:not(.touch) .touch-only{display:none!important}
         <div class="stat"><div class="lbl" data-i18n="go.distance"></div><div class="v" id="goDist">0 m</div></div>
       </div>
       <div class="wallet"><svg class="ic coin-ic"><use href="#i-catjer"/></svg> <span data-i18n="wallet"></span> <b id="walletOver">0</b></div>
+      <div id="goChestBonus" class="hidden"></div>
       <button class="btn-ad hidden" id="btnDouble"><svg class="ic"><use href="#i-video"/></svg><span><b id="dblTitle"></b><small id="dblSub"></small></span></button>
       <div class="goonline" id="goOnline"></div>
       <div class="btnrow"><button class="btn" id="btnReplay"><svg class="ic"><use href="#i-replay"/></svg> <span data-i18n="btn.replay"></span></button>
       <button class="btn-ad hidden" data-adbtn="start" id="btnStartBonus2"><svg class="ic"><use href="#i-video"/></svg><span><b data-i18n="ad.start"></b><small data-i18n="ad.startSub"></small></span></button>
       <button class="btn2 hidden" id="btnLeaderboard2"><svg class="ic"><use href="#i-trophy"/></svg> <span data-i18n="btn.leaderboard"></span></button></div>
+      <div class="chest-prog" id="chestOver">
+        <div class="cp-head"><svg class="ic"><use href="#i-gift"/></svg><span class="cp-txt"></span></div>
+        <div class="cp-bar"><i></i></div>
+        <div class="cp-meta"><span class="cp-pct"></span><span class="cp-tier"></span></div>
+        <div class="cp-btns"><button type="button" class="btn2 cp-open hidden" data-chest-open><svg class="ic"><use href="#i-gift"/></svg> <span></span></button>
+        <button type="button" class="btn2 cp-col" data-chest-col><svg class="ic"><use href="#i-trophy"/></svg> <span></span></button></div>
+      </div>
       <div class="small kb-only" data-i18n="go.key"></div>
     </div>
   </div>
@@ -693,6 +712,7 @@ body:not(.touch) .touch-only{display:none!important}
 <script src="js/block-puzzle.js"></script>
 <script src="js/neon-hack.js"></script>
 <script src="js/mini-games.js"></script>
+<script src="js/chests.js"></script>
 <!-- Code du jeu : exécuté par js/boot.js une fois le SDK Playgama initialisé -->
 <script type="text/plain" id="gameCode">
 'use strict';
@@ -973,18 +993,19 @@ function buildBackground(){
   layers = [ buildFar(k), buildMid(k), buildNear(k) ];
 }
 function buildSky(k){
+  const WP=Chests.world();   // palette du monde équipé (Coffres Mystère)
   const c=makeCanvas(W*k,GROUND*k), g=c.getContext('2d'); g.scale(k,k);
   const gr=g.createLinearGradient(0,0,0,GROUND);
-  gr.addColorStop(0,'#04010d'); gr.addColorStop(0.45,'#150632'); gr.addColorStop(0.8,'#3d0e58'); gr.addColorStop(1,'#7d1763');
+  gr.addColorStop(0,WP.sky[0]); gr.addColorStop(0.45,WP.sky[1]); gr.addColorStop(0.8,WP.sky[2]); gr.addColorStop(1,WP.sky[3]);
   g.fillStyle=gr; g.fillRect(0,0,W,GROUND);
-  for(let i=0;i<140;i++){ g.fillStyle=`rgba(255,255,255,${rand(.15,.8)})`; const s=rand(.6,1.8); g.fillRect(rand(0,W),rand(0,GROUND*.55),s,s); }
+  for(let i=0;i<140*WP.stars;i++){ g.fillStyle=`rgba(255,255,255,${rand(.15,.8)})`; const s=rand(.6,1.8); g.fillRect(rand(0,W),rand(0,GROUND*.55),s,s); }
   // Grand soleil néon rayé façon synthwave
   const R=Math.min(130,W*0.14), cx=W*0.72, cy=GROUND*0.42;
   const halo=g.createRadialGradient(cx,cy,R*.5,cx,cy,R*2.6);
-  halo.addColorStop(0,'rgba(255,60,160,.45)'); halo.addColorStop(1,'rgba(255,60,160,0)');
+  halo.addColorStop(0,`rgba(${WP.halo},.45)`); halo.addColorStop(1,`rgba(${WP.halo},0)`);
   g.fillStyle=halo; g.fillRect(cx-R*3,cy-R*3,R*6,R*6);
   g.save(); g.beginPath(); g.arc(cx,cy,R,0,Math.PI*2); g.clip();
-  const sg=g.createLinearGradient(0,cy-R,0,cy+R); sg.addColorStop(0,'#ffe14d'); sg.addColorStop(0.5,'#ff7a1a'); sg.addColorStop(1,'#ff2fd0');
+  const sg=g.createLinearGradient(0,cy-R,0,cy+R); sg.addColorStop(0,WP.sun[0]); sg.addColorStop(0.5,WP.sun[1]); sg.addColorStop(1,WP.sun[2]);
   g.fillStyle=sg; g.fillRect(cx-R,cy-R,R*2,R*2);
   g.fillStyle=gr; for(let i=0;i<7;i++){ g.fillRect(cx-R-2, cy+R*(0.05+i*0.14), R*2+4, 2+i*1.7); }
   g.restore();
@@ -992,32 +1013,34 @@ function buildSky(k){
 }
 // Couche lointaine : silhouettes violettes + fenêtres
 function buildFar(k){
+  const WP=Chests.world();
   const tw=1600, h=GROUND, c=makeCanvas(tw*k,h*k), g=c.getContext('2d'); g.scale(k,k);
   let x=0;
   while(x<tw-30){
     let bw=rand(50,130); if(x+bw>tw) bw=tw-x;
     const bh=rand(h*.35,h*.85), top=h-bh;
-    const gr=g.createLinearGradient(0,top,0,h); gr.addColorStop(0,'#2b1655'); gr.addColorStop(1,'#150a2e');
+    const gr=g.createLinearGradient(0,top,0,h); gr.addColorStop(0,WP.far[0]); gr.addColorStop(1,WP.far[1]);
     g.fillStyle=gr; g.fillRect(x,top,bw,bh);
     for(let yy=top+10; yy<h-10; yy+=14) for(let xx=x+5; xx<x+bw-6; xx+=10)
-      if(Math.random()<0.22){ g.fillStyle=pick(['rgba(0,240,255,.35)','rgba(255,60,200,.35)','rgba(255,200,80,.3)']); g.fillRect(xx,yy,4,6); }
-    if(Math.random()<0.4){ g.strokeStyle='#3a2470'; g.lineWidth=2; g.beginPath(); g.moveTo(x+bw/2,top); g.lineTo(x+bw/2,top-rand(20,50)); g.stroke(); }
+      if(Math.random()<0.22){ g.fillStyle=pick(WP.win); g.fillRect(xx,yy,4,6); }
+    if(Math.random()<0.4){ g.strokeStyle=WP.ant; g.lineWidth=2; g.beginPath(); g.moveTo(x+bw/2,top); g.lineTo(x+bw/2,top-rand(20,50)); g.stroke(); }
     x+=bw+rand(0,8);
   }
-  const hz=g.createLinearGradient(0,0,0,h); hz.addColorStop(0,'rgba(120,30,160,0)'); hz.addColorStop(1,'rgba(160,30,150,.35)');
+  const hz=g.createLinearGradient(0,0,0,h); hz.addColorStop(0,`rgba(${WP.haze},0)`); hz.addColorStop(1,`rgba(${WP.haze},.35)`);
   g.fillStyle=hz; g.fillRect(0,0,tw,h);
   return {c,w:tw,h,par:0.12};
 }
 // Couche intermédiaire : buildings avec enseignes néon
 function buildMid(k){
+  const WP=Chests.world();
   const tw=1800, h=GROUND, c=makeCanvas(tw*k,h*k), g=c.getContext('2d'); g.scale(k,k);
   const texts=['HUGO','TURBO','NEON','CATJER','CYBER','24/7','PIXEL','CATJER','ラーメン','ネオン','NEXUS','BAR'];
-  const cols=['#00f0ff','#ff2fd0','#ffb300','#8a3cff','#39ff88'];
+  const cols=WP.neon;
   let x=0;
   while(x<tw-40){
     let bw=rand(80,170); if(x+bw>tw) bw=tw-x;
     const bh=rand(h*.25,h*.62), top=h-bh;
-    const gr=g.createLinearGradient(0,top,0,h); gr.addColorStop(0,'#1d0d3a'); gr.addColorStop(1,'#0b0518');
+    const gr=g.createLinearGradient(0,top,0,h); gr.addColorStop(0,WP.mid[0]); gr.addColorStop(1,WP.mid[1]);
     g.fillStyle=gr; g.fillRect(x,top,bw,bh);
     const edge=pick(cols); g.strokeStyle=edge; g.globalAlpha=.55; g.lineWidth=1.5;
     g.beginPath(); g.moveTo(x+1,h); g.lineTo(x+1,top); g.lineTo(x+bw,top); g.stroke(); g.globalAlpha=1;
@@ -1049,13 +1072,14 @@ function buildMid(k){
 }
 // Couche proche : structures sombres avec liserés lumineux
 function buildNear(k){
+  const WP=Chests.world();
   const tw=1400, h=GROUND, c=makeCanvas(tw*k,h*k), g=c.getContext('2d'); g.scale(k,k);
   let x=0;
   while(x<tw-30){
     let bw=rand(60,150); if(x+bw>tw) bw=tw-x;
     const bh=rand(h*.06,h*.18), top=h-bh;
-    g.fillStyle='#07030f'; g.fillRect(x,top,bw,bh);
-    const col=pick(['#00f0ff','#ff2fd0','#ff9d00','#8a3cff']);
+    g.fillStyle=WP.nearFill; g.fillRect(x,top,bw,bh);
+    const col=pick(WP.near);
     g.shadowColor=col; g.shadowBlur=12; g.strokeStyle=col; g.lineWidth=2;
     g.beginPath(); g.moveTo(x,top); g.lineTo(x+bw,top); g.stroke(); g.shadowBlur=0;
     for(let i=0;i<3;i++) if(Math.random()<.6){ g.fillStyle=col; g.globalAlpha=.5; g.fillRect(x+rand(6,bw-16),top+rand(8,bh-8),8,3); g.globalAlpha=1; }
@@ -1424,32 +1448,34 @@ function drawPower(p){
    ========================================================= */
 const fuzz=[]; for(let i=0;i<22;i++) fuzz.push([rand(-13,13),rand(76,98),rand(.8,1.8)]);
 function drawHero(x,y,s,ang,t,thrust,alpha=1){
+  const K=Chests.skin(t);   // couleurs de la montgolfière équipée (Coffres Mystère)
   ctx.save(); ctx.translate(x,y); ctx.rotate(ang); ctx.scale(s,s); ctx.globalAlpha=alpha;
   // halo
-  ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=alpha*(0.5+0.15*Math.sin(t*3));
-  ctx.drawImage(glow('#ff8a00'),-115,-115,230,230); ctx.globalAlpha=alpha; ctx.globalCompositeOperation='source-over';
+  ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=alpha*(0.5+0.15*Math.sin(t*3))*(K.pulse?0.7+K.pulse*0.8:1);
+  ctx.drawImage(glow(K.halo),-115,-115,230,230); ctx.globalAlpha=alpha; ctx.globalCompositeOperation='source-over';
   // rayons du ballon-soleil (tournent lentement)
   ctx.save(); ctx.rotate(t*0.5);
-  const rg=ctx.createRadialGradient(0,0,28,0,0,56); rg.addColorStop(0,'#fff36b'); rg.addColorStop(1,'#ff9a00');
+  const rg=ctx.createRadialGradient(0,0,28,0,0,56); rg.addColorStop(0,K.ray[0]); rg.addColorStop(1,K.ray[1]);
   ctx.fillStyle=rg; ctx.beginPath();
   for(let i=0;i<14;i++){ const a=i/14*Math.PI*2, L=(i%2?47:55)+Math.sin(t*4+i)*2, hw=0.16;
     ctx.moveTo(Math.cos(a-hw)*30,Math.sin(a-hw)*30); ctx.lineTo(Math.cos(a)*L,Math.sin(a)*L); ctx.lineTo(Math.cos(a+hw)*30,Math.sin(a+hw)*30); ctx.closePath(); }
   ctx.fill(); ctx.restore();
   // enveloppe du ballon
-  const eg=ctx.createRadialGradient(-11,-13,3,0,0,37); eg.addColorStop(0,'#fffbd0'); eg.addColorStop(.4,'#ffd84a'); eg.addColorStop(.85,'#ff9a1f'); eg.addColorStop(1,'#ff6a00');
+  const eg=ctx.createRadialGradient(-11,-13,3,0,0,37); eg.addColorStop(0,K.env[0]); eg.addColorStop(.4,K.env[1]); eg.addColorStop(.85,K.env[2]); eg.addColorStop(1,K.env[3]);
   ctx.fillStyle=eg; ctx.beginPath(); ctx.arc(0,0,36,0,7); ctx.fill();
-  ctx.strokeStyle='rgba(200,80,0,.35)'; ctx.lineWidth=1.2;
+  if(K.stars){ ctx.fillStyle='#fff'; for(let i=0;i<9;i++){ const a=i*2.4+t*0.4, r=8+((i*7)%22); ctx.globalAlpha=alpha*(0.4+0.6*Math.abs(Math.sin(t*2+i))); ctx.fillRect(Math.cos(a)*r,Math.sin(a)*r*0.9,1.8,1.8); } ctx.globalAlpha=alpha; }
+  ctx.strokeStyle=K.seam; ctx.lineWidth=1.2;
   for(const k of [-2,-1,1,2]){ ctx.beginPath(); ctx.ellipse(0,0,Math.abs(k)*12,36,0,0,7); ctx.stroke(); }
   // bande néon cyan + LEDs
   ctx.globalCompositeOperation='lighter';
-  ctx.strokeStyle='rgba(0,240,255,.35)'; ctx.lineWidth=6; ctx.beginPath(); ctx.ellipse(0,8,35,9,0,0,Math.PI); ctx.stroke();
-  ctx.strokeStyle='#7ff8ff'; ctx.lineWidth=2; ctx.stroke();
+  ctx.strokeStyle=K.band[0]; ctx.lineWidth=6; ctx.beginPath(); ctx.ellipse(0,8,35,9,0,0,Math.PI); ctx.stroke();
+  ctx.strokeStyle=K.band[1]; ctx.lineWidth=2; ctx.stroke();
   for(let i=0;i<5;i++){ const a=0.3+i*0.64; const lx=Math.cos(a)*35, ly=8+Math.sin(a)*9;
-    if(Math.sin(t*6+i)>0) ctx.drawImage(glow('#ff2fd0'),lx-6,ly-6,12,12); }
+    if(Math.sin(t*6+i)>0) ctx.drawImage(glow(K.led),lx-6,ly-6,12,12); }
   ctx.globalCompositeOperation='source-over';
   ctx.fillStyle='rgba(255,255,255,.35)'; ctx.beginPath(); ctx.ellipse(-12,-15,9,6,-0.6,0,7); ctx.fill();
   // jupe + brûleur
-  ctx.fillStyle='#8a3200'; ctx.beginPath(); ctx.moveTo(-20,31); ctx.lineTo(20,31); ctx.lineTo(11,43); ctx.lineTo(-11,43); ctx.closePath(); ctx.fill();
+  ctx.fillStyle=K.skirt; ctx.beginPath(); ctx.moveTo(-20,31); ctx.lineTo(20,31); ctx.lineTo(11,43); ctx.lineTo(-11,43); ctx.closePath(); ctx.fill();
   ctx.strokeStyle='#ff2fd0'; ctx.lineWidth=1.2; ctx.stroke();
   ctx.fillStyle='#2b2b36'; ctx.fillRect(-6,43,12,4);
   if(thrust){ // flamme
@@ -1724,9 +1750,15 @@ function startGame(){
   parts=parts.filter(p=>p.type==='confetti');
   P.x=clamp(W*0.24,110,320); P.y=H*0.42; P.vy=-150; P.shield=P.magnet=P.turbo=0; P.invuln=1; P.rot=0; P.tilt=0;
   P.pmax={shield:PMAX.shield,magnet:PMAX.magnet,turbo:PMAX.turbo};
-  if(d.startShield){ P.shield=P.pmax.shield=PMAX.shield*d.powerDurMul; }      // Débutant : bouclier offert
+  if(d.startShield){ P.shield=P.pmax.shield=PMAX.shield*d.powerDurMul+Chests.powerBonus('shield'); }      // Débutant : bouclier offert
   const adBonus=Bonus.takeStart();                                              // pub « bonus de départ » vue jusqu'au bout
   if(adBonus){ P.shield=P.pmax.shield=Math.max(P.shield,PMAX.shield*1.5); P.magnet=P.pmax.magnet=PMAX.magnet*1.5; }
+  // Coffres Mystère : consommables utilisés automatiquement + bouclier de départ permanent
+  const cx=Chests.startRun();
+  if(cx.startShield&&P.shield<cx.startShield){ P.shield=P.pmax.shield=cx.startShield; }
+  if(cx.shield){ const v=PMAX.shield+Chests.powerBonus('shield'); if(P.shield<v){ P.shield=P.pmax.shield=v; } }
+  if(cx.magnet){ const v=PMAX.magnet+Chests.powerBonus('magnet'); if(P.magnet<v){ P.magnet=P.pmax.magnet=v; } }
+  if(cx.turbo){ P.turbo=P.pmax.turbo=3; }
   spawnAcc=-250; nextSpacing=450; powerAcc=0; nextPower=rand(...d.powerDist)*0.8; lastSafeY=P.y;
   combo=0; comboTimer=0; recordAnnounced=false; newRecord=false; fwCount=0;
   idleTime=0;
@@ -1739,6 +1771,7 @@ function startGame(){
   $('hud').classList.remove('hidden'); $('btnPause').classList.remove('hidden');
   renderDiffUI(); updateHud(true);
   if(adBonus){ showBanner(I18N.t('ad.startGo')); Sound.power(); burst(P.x,P.y+20,'#ffc21a',36); }
+  else if(cx.msg){ showBanner(cx.msg); Sound.power(); burst(P.x,P.y+20,'#00e5ff',28); }
 }
 function press(){
   if(state!=='play') return;
@@ -1770,6 +1803,8 @@ function gameOver(){
   runMinOrder=D().order; renderDiffUI();
   canRestart=false; setTimeout(()=>{ if(!Bonus.busy) canRestart=true; },650);
   Bonus.onGameOver(coinsCount);
+  const cxExtra=Chests.onGameOver(coinsCount);   // bonus CatJer permanents / consommable + coffre à ouvrir
+  if(cxExtra>0){ wallet+=cxExtra; store.set('sp_wallet',String(wallet)); renderWallet(true); }
 }
 function pause(silent){ if(state!=='play') return; state='paused'; holding=false; Sound.stopMusic(); if(!silent) $('pauseScreen').classList.remove('hidden'); }
 function resume(){ if(state!=='paused'||Ads.showing) return; state='play'; Sound.init(); Sound.startMusic(); $('pauseScreen').classList.add('hidden'); last=performance.now(); }
@@ -2271,6 +2306,8 @@ const Bonus=(()=>{
   };
 })();
 
+Chests.init();   // Coffres Mystère (js/chests.js) : fenêtres, sauvegarde, barres de progression
+
 function updatePlay(dt){
   const d=D();
   const targetT=P.turbo>0?1.85:1; turboMult+=(targetT-turboMult)*Math.min(1,dt*4);
@@ -2313,6 +2350,8 @@ function updatePlay(dt){
 
   // --- tutoriel / apparitions ---
   if(holding) idleTime=0; else idleTime+=dt;
+  Chests.tick(dt, idleTime<6);            // Coffres Mystère : seul le temps de jeu actif compte
+  Chests.fx(dt, P);                       // effet de traînée équipé
   if(idleTime>AFK_PAUSE){ idleTime=0; pause(); showBanner(I18N.t('b.still')); return; }
   tutUpdate(dt);
   if(Tut.step<0){ // pas d'obstacle aléatoire pendant le tutoriel
@@ -2346,7 +2385,7 @@ function updatePlay(dt){
   }
   for(const p of powerups){
     if(circCirc(pc.x,pc.y,pc.r+6,p.x,p.y,22)||circRect(p.x,p.y,22,pr.x,pr.y,pr.w,pr.h)){
-      p.dead=true; const dur=PMAX[p.kind]*d.powerDurMul; P[p.kind]=dur; P.pmax[p.kind]=dur;
+      p.dead=true; const dur=PMAX[p.kind]*d.powerDurMul+Chests.powerBonus(p.kind); P[p.kind]=dur; P.pmax[p.kind]=dur;   // + bonus permanents des coffres
       Sound.power(); burst(p.x,p.y,PCOL[p.kind],30);
       flash={a:.25,c:PCOL[p.kind]}; popup(P.x,P.y-60,t('pname.'+p.kind),PCOL[p.kind],22); hint(p.kind);
     }
