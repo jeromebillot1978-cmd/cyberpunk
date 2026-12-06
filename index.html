@@ -343,7 +343,16 @@ button.pilot small{font-family:var(--fh);font-size:10px;letter-spacing:1px;color
 .hub-btn.shop{border-color:#ffc21a;background:linear-gradient(180deg,rgba(255,194,26,.22),rgba(255,194,26,.06));box-shadow:0 0 14px rgba(255,194,26,.45)}
 .hub-btn.shop .ic{color:#ffc21a}
 .hub-btn:hover{transform:translateY(-2px)}
-#topbtns .hub-ib .ic{color:#ffc21a}
+/* Boutons COLLECTION / BOUTIQUE en haut de l'écran (toujours visibles, avec leur nom) */
+#topbtns .hub-ib{width:auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px}
+#topbtns .hub-ib .hub-lbl{font-family:var(--fh);font-weight:900;font-size:11px;letter-spacing:1px;color:#fff;white-space:nowrap}
+#topbtns .hub-ib.col{border-color:var(--cyan);box-shadow:0 0 10px rgba(0,240,255,.4)}
+#topbtns .hub-ib.col .ic{color:var(--cyan)}
+#topbtns .hub-ib.shop{border-color:#ffc21a;box-shadow:0 0 10px rgba(255,194,26,.45)}
+#topbtns .hub-ib.shop .ic{color:#ffc21a}
+@media (max-width:420px){ #topbtns{gap:5px;right:calc(env(safe-area-inset-right,0px) + 10px)} #topbtns .ib{width:38px;height:40px} #topbtns .ib .ic{width:19px;height:19px} #topbtns .hub-ib{width:auto;min-width:56px!important;padding:0 4px!important} }
+@media (max-width:520px){ #topbtns .hub-ib{flex-direction:column;gap:1px;padding:0 6px;min-width:62px} #topbtns .hub-ib .ic{width:18px;height:18px} #topbtns .hub-ib .hub-lbl{font-size:8.5px;letter-spacing:.3px} }
+@media (max-height:520px) and (orientation:landscape){ #topbtns .hub-ib{flex-direction:column;gap:1px;padding:4px;width:62px;height:48px} #topbtns .hub-ib .ic{width:18px;height:18px} #topbtns .hub-ib .hub-lbl{font-size:8px;letter-spacing:0} }
 @media (max-height:520px) and (orientation:landscape){ .hub-row{margin-top:8px}.hub-btn{padding:8px;font-size:11px} }
 .reset-box{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.1)}
 .btn-danger{border-color:#ff2a4a!important;color:#ffb3c0!important;box-shadow:0 0 10px rgba(255,42,74,.35)!important}
@@ -562,8 +571,8 @@ body:not(.touch) .touch-only{display:none!important}
 
   <div id="topbtns">
     <button class="ib hidden" id="btnPause" data-i18n-label="btn.pause"><svg class="ic"><use href="#i-pause"/></svg></button>
-    <button class="ib hub-ib" data-chest-col data-i18n-label="hub.col"><svg class="ic"><use href="#i-trophy"/></svg></button>
-    <button class="ib hub-ib" data-shop-open data-i18n-label="hub.shop"><svg class="ic"><use href="#i-catjer"/></svg></button>
+    <button class="ib hub-ib col" data-chest-col data-i18n-label="hub.col"><svg class="ic"><use href="#i-trophy"/></svg><span class="hub-lbl" data-i18n="hub.col"></span></button>
+    <button class="ib hub-ib shop" data-shop-open data-i18n-label="hub.shop"><svg class="ic"><use href="#i-catjer"/></svg><span class="hub-lbl" data-i18n="hub.shop"></span></button>
     <button class="ib" id="btnSettings" data-i18n-label="btn.settings"><svg class="ic"><use href="#i-gear"/></svg></button>
     <button class="ib" id="btnMute" data-i18n-label="btn.sound"><svg class="ic"><use href="#i-sound"/></svg></button>
   </div>
@@ -790,13 +799,13 @@ body:not(.touch) .touch-only{display:none!important}
 
 </div>
 
-<script src="js/playgama.js?v=20261206d"></script>
-<script src="js/i18n.js?v=20261206d"></script>
-<script src="js/block-puzzle.js?v=20261206d"></script>
-<script src="js/neon-hack.js?v=20261206d"></script>
-<script src="js/mini-games.js?v=20261206d"></script>
-<script src="js/chests.js?v=20261206d"></script>
-<script src="js/shop.js?v=20261206d"></script>
+<script src="js/playgama.js?v=20261206e"></script>
+<script src="js/i18n.js?v=20261206e"></script>
+<script src="js/block-puzzle.js?v=20261206e"></script>
+<script src="js/neon-hack.js?v=20261206e"></script>
+<script src="js/mini-games.js?v=20261206e"></script>
+<script src="js/chests.js?v=20261206e"></script>
+<script src="js/shop.js?v=20261206e"></script>
 <!-- Code du jeu : exécuté par js/boot.js une fois le SDK Playgama initialisé -->
 <script type="text/plain" id="gameCode">
 'use strict';
@@ -2919,6 +2928,6 @@ PG.onPause(p=>{ if(p){ pause(true); Sound.stopMusic(); SecondChance.pause(); } e
 PG.onAudio(on=>Sound.setPlatformAudio(on));
 Sound.setPlatformAudio(PG.audioAllowed);
 </script>
-<script src="js/boot.js?v=20261206d"></script>
+<script src="js/boot.js?v=20261206e"></script>
 </body>
 </html>
