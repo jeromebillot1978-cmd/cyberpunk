@@ -26,7 +26,7 @@ fonts/                        ← polices Orbitron et Rajdhani embarquées (lice
 | Initialisation | `bridge.initialize()` avant le jeu, progression de chargement, puis `game_ready` |
 | Sauvegarde | `bridge.storage` uniquement (difficulté, records, son, astuces vues) |
 | Classements | Bridge SaaS : `best_beginner`, `best_intermediate` (principal), `best_pro` — score envoyé à chaque fin de partie |
-| Seconde chance | à chaque défaite, fenêtre « Seconde chance » : mini-jeu à gagner, **sans pub**, à chaque défaite, tiré **au hasard** parmi 12 (2 min max chacun) : Block Puzzle, Neon Hack, Chasse aux drones, Séquence, Mémoire, Dans l'ordre, Esquive, Casse-briques, Empile, Couleurs, Calcul éclair, Nœuds → reprise exacte de la partie (score, CatJer, niveau, bonus actifs, position) |
+| Seconde chance | à chaque défaite, fenêtre « Seconde chance » : mini-jeu à gagner, **sans pub**, **3 fois maximum par partie** (ensuite une chute = fin de partie, retour à zéro), tiré **au hasard** parmi 12 (2 min max chacun) : Block Puzzle, Neon Hack, Chasse aux drones, Séquence, Mémoire, Dans l'ordre, Esquive, Casse-briques, Empile, Couleurs, Calcul éclair, Nœuds → reprise exacte de la partie (score, CatJer, niveau, bonus actifs, position) |
 | Anti-triche | jeton à usage unique lié à la partie, victoire du mini-jeu vérifiée par rejeu (coups du puzzle, instants des touchers du Neon Hack), statistiques signées dans `bridge.storage` |
 | Statistiques | Paramètres : secondes chances obtenues, taux de victoire aux mini-jeux, pubs regardées |
 | Interstitiels | `restart` : à chaque « Rejouer » ; `challenge` : après un mini-jeu gagné, avant de repartir. Fréquence décidée par le Bridge |

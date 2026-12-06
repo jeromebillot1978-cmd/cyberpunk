@@ -337,6 +337,28 @@ button.pilot small{font-family:var(--fh);font-size:10px;letter-spacing:1px;color
 .sc-win{max-width:520px}
 .sc-win .modal-title{text-shadow:0 0 8px var(--cyan),0 0 22px var(--violet)}
 .sc-sub{margin-top:10px;font-family:var(--fh);font-size:11px;letter-spacing:2px;color:#d9c8ff}
+.sc-chances{display:flex;align-items:center;gap:12px;margin-top:10px;padding:9px 12px;border-radius:10px;background:rgba(0,240,255,.07);border:1px solid rgba(0,240,255,.35)}
+.sc-chances.last{background:rgba(255,42,74,.1);border-color:rgba(255,42,74,.6)}
+.sc-pips{display:flex;gap:6px;flex:none}
+.sc-pips i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-family:var(--fh);font-weight:900;font-size:12px;border:2px solid var(--cyan);color:var(--cyan);box-shadow:0 0 8px rgba(0,240,255,.5)}
+.sc-pips i.used{border-color:#4a3d66;color:#4a3d66;box-shadow:none;text-decoration:line-through}
+.sc-pips i.now{background:var(--cyan);color:#0b0418;animation:pipNow 1s ease-in-out infinite}
+.sc-chances.last .sc-pips i.now{background:#ff2a4a;border-color:#ff2a4a;color:#fff;box-shadow:0 0 12px #ff2a4a}
+@keyframes pipNow{50%{transform:scale(1.15)}}
+.sc-ch-txt{display:flex;flex-direction:column;text-align:left;gap:2px}
+.sc-ch-txt b{font-family:var(--fh);font-size:13px;letter-spacing:1px;color:#fff}
+.sc-chances.last .sc-ch-txt b{color:#ff8fa3}
+.sc-ch-txt small{font-size:12px;color:#c9bde6;line-height:1.3}
+.sc-game{margin-top:10px;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,47,208,.55);background:linear-gradient(135deg,rgba(255,47,208,.12),rgba(138,60,255,.1));animation:rowIn .4s both}
+.sc-game-lbl{font-family:var(--fh);font-size:10px;letter-spacing:2px;color:var(--pink)}
+.sc-game-row{display:flex;align-items:center;gap:12px;margin-top:6px;text-align:left}
+.sc-game .ic.sc-game-ic{width:44px;height:44px;flex:none;color:var(--cyan);filter:drop-shadow(0 0 8px var(--cyan))}
+.sc-game-t{display:flex;flex-direction:column;gap:3px}
+.sc-game-t b{font-family:var(--fh);font-size:clamp(16px,4.6vw,20px);font-weight:900;letter-spacing:1px;color:#fff;text-shadow:0 0 10px var(--pink)}
+.sc-game-t span{font-size:14px;color:#ffe66b}
+.sc-game-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.sc-game-chips span{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:14px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.15);font-size:12px;color:#e6dcff}
+.sc-game-chips .ic{width:14px;height:14px}
 .sc-recap{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
 .sc-it{padding:8px 4px;border-radius:8px;text-align:center;background:rgba(0,0,0,.35);border:1px solid rgba(0,240,255,.3);animation:rowIn .35s both}
 .sc-it:nth-child(2){animation-delay:.06s}.sc-it:nth-child(3){animation-delay:.12s}.sc-it:nth-child(4){animation-delay:.18s}
@@ -641,19 +663,24 @@ body:not(.touch) .touch-only{display:none!important}
       </div>
       <!-- 1. Offre : ce que le joueur récupère + les 3 étapes -->
       <div id="scOffer">
+        <!-- Chances restantes : 3 mini-jeux par partie, ensuite retour à zéro -->
+        <div class="sc-chances" id="scChances"><div class="sc-pips" id="scPips"></div><div class="sc-ch-txt"><b id="scChanceTxt"></b><small id="scChanceSub"></small></div></div>
+        <!-- Le défi tiré au hasard pour cette chance -->
+        <div class="sc-game">
+          <div class="sc-game-lbl" data-i18n="sc.yourChallenge"></div>
+          <div class="sc-game-row"><svg class="ic sc-game-ic"><use id="scGameIc" href="#i-game"/></svg><div class="sc-game-t"><b id="scGameName"></b><span id="scGameGoal"></span></div></div>
+          <div class="sc-game-chips"><span><svg class="ic"><use href="#i-clock"/></svg><b id="scGameTime"></b></span><span id="scGameLivesBox"><svg class="ic"><use href="#i-heart"/></svg><b id="scGameLives"></b></span></div>
+        </div>
+        <!-- Ce que le joueur garde s'il gagne -->
         <div class="sc-sub" data-i18n="sc.keep"></div>
         <div class="sc-recap">
           <div class="sc-it"><span class="lbl" data-i18n="hud.score"></span><b id="scScore">0</b></div>
           <div class="sc-it"><span class="lbl">CATJER</span><b><svg class="ic coin-ic"><use href="#i-catjer"/></svg> <span id="scCoins">0</span></b></div>
+          <div class="sc-it"><span class="lbl" data-i18n="go.distance"></span><b id="scDist">0 m</b></div>
           <div class="sc-it"><span class="lbl" data-i18n="hud.level"></span><b id="scLevel">1</b></div>
-          <div class="sc-it"><span class="lbl" data-i18n="sc.powers"></span><b id="scPowers">—</b></div>
         </div>
-        <ol class="sc-steps">
-          <li><svg class="ic"><use id="scStep2Ic" href="#i-grid"/></svg><span id="scStep2"></span></li>
-          <li><svg class="ic"><use href="#i-replay"/></svg><span data-i18n="sc.step3"></span></li>
-        </ol>
         <div class="qz-choices">
-          <button type="button" class="qz-choice ad" id="scAd"><kbd class="kb-only">1</kbd><svg class="ic big"><use href="#i-grid"/></svg><span><b data-i18n="sc.ad"></b><small id="scAdSub"></small></span></button>
+          <button type="button" class="qz-choice ad" id="scAd"><kbd class="kb-only">1</kbd><svg class="ic big"><use href="#i-play"/></svg><span><b data-i18n="sc.play"></b><small id="scAdSub"></small></span></button>
           <button type="button" class="qz-skip" id="scNo"><kbd class="kb-only">2</kbd> <span data-i18n="sc.no"></span></button>
         </div>
         <div class="qz-res" id="scMsg" role="status" aria-live="polite"></div>
@@ -1772,7 +1799,7 @@ function startGame(){
   spawnAcc=-250; nextSpacing=450; powerAcc=0; nextPower=rand(...d.powerDist)*0.8; lastSafeY=P.y;
   combo=0; comboTimer=0; recordAnnounced=false; newRecord=false; fwCount=0;
   idleTime=0;
-  snap=null; runId++; SecondChance.closeNow(); updateLifeHud(1);
+  snap=null; runId++; SecondChance.closeNow(); updateLifeHud();
   $('coinMsg').className=''; $('coinMsg').textContent=''; $('score').classList.remove('fx-blue','fx-red');   // pas de message résiduel
   runMinOrder=d.order; bestAtStart=bests[d.id];
   hintsThisRun.clear(); hideTip(); tutStop();
@@ -1852,7 +1879,8 @@ function showBanner(text,cls=''){
      statistiques sont signées dans bridge.storage (une valeur
      modifiée à la main est remise à zéro).
    ========================================================= */
-function updateLifeHud(lives){ $('lifeTxt').textContent=I18N.t('hud.life',{n:lives}); }
+// HUD : secondes chances restantes dans la partie (3 au départ)
+function updateLifeHud(){ $('lifeTxt').textContent=I18N.t('hud.chances',{n:SecondChance.left(),m:SecondChance.MAX}); }
 
 // Statistiques signées : secondes chances obtenues, défis joués/gagnés, pubs vues jusqu'au bout
 const Stats=(()=>{
@@ -1894,6 +1922,10 @@ const SecondChance=(()=>{
   const GAMES=['hack','puzzle',...MiniGames.ids];
   const lvl=()=>({beginner:0,intermediate:1,pro:2}[creditedId()]??1);
   const isMini=g=>MiniGames.ids.includes(g);
+  const nameOf=g=>g==='hack'?'NEON HACK':g==='puzzle'?'BLOCK PUZZLE':I18N.t('mg.'+g+'.name');
+  // 3 mini-jeux maximum par partie ; ensuite, une défaite = fin de partie (retour à zéro)
+  const MAX_CHANCES=3; let chRun=-1, chUsed=0;
+  const chancesUsed=()=>chRun===runId?chUsed:0;
   const goalOf=g=>g==='hack'?hcfg().target:g==='puzzle'?cfg().target:MiniGames.cfg(g,lvl()).target;
   const iconOf=g=>'#'+(g==='hack'?'i-lock':g==='puzzle'?'i-grid':MiniGames.icon(g));
   const stepOf=g=>g==='hack'?I18N.t('sc.step2h',{n:goalOf(g)}):g==='puzzle'?I18N.t('sc.step2',{n:goalOf(g)}):I18N.t('mg.'+g+'.step',{n:goalOf(g)});
@@ -1921,20 +1953,27 @@ const SecondChance=(()=>{
   }
   function open(){
     state='quiz'; holding=false; busy=false; token=null; noAd=false; view('offer');
-    updateLifeHud(0); hideTip(); $('btnPause').classList.add('hidden');
+    hideTip(); $('btnPause').classList.add('hidden');
     $('scTitle').textContent=I18N.t('sc.title');
-    // Ce que le joueur récupère
-    $('scScore').textContent=fmtNum(snap?snap.score:score); $('scCoins').textContent=fmtNum(snap?snap.coinsCount:coinsCount); $('scLevel').textContent=snap?snap.level:level;
-    const pw=['shield','magnet','turbo'].filter(k=>snap&&snap[k]>0.3);
-    $('scPowers').innerHTML=pw.length?pw.map(k=>`<span style="color:${PCOL[k]}">${ico(k==='turbo'?'bolt':k)}</span>`).join(''):'—';
+    // Chances : n° de la chance proposée (1 à 3) ; à la 3e, avertissement « dernière chance »
+    const n=chancesUsed()+1, last=n>=MAX_CHANCES;
+    $('scPips').innerHTML=Array.from({length:MAX_CHANCES},(_,i)=>`<i class="${i<n-1?'used':i===n-1?'now':''}">${i+1}</i>`).join('');
+    $('scChances').classList.toggle('last',last);
+    $('scChanceTxt').textContent=I18N.t('sc.chanceN',{n,m:MAX_CHANCES});
+    $('scChanceSub').textContent=I18N.t(last?'sc.chanceLast':'sc.chanceLeft',{k:MAX_CHANCES-n});
+    // Ce que le joueur garde s'il gagne
+    $('scScore').textContent=fmtNum(snap?snap.score:score); $('scCoins').textContent=fmtNum(snap?snap.coinsCount:coinsCount);
+    $('scDist').textContent=Math.round((snap?snap.runDist:runDist)/10)+' m'; $('scLevel').textContent=snap?snap.level:level;
+    // Le défi tiré au hasard
     game=pickGame();                                // nouveau mini-jeu, au hasard, à chaque défaite
-    const gIcon=iconOf(game);
-    $('scStep2').textContent=stepOf(game);
-    $('scStep2Ic').setAttribute('href',gIcon);
+    const gIcon=iconOf(game), L=lvl(), info=game==='hack'?{time:HTIME,lives:NeonHack.LIVES}:game==='puzzle'?{time:TIME,lives:0}:MiniGames.cfg(game,L);
+    $('scGameIc').setAttribute('href',gIcon);
+    $('scGameName').textContent=nameOf(game);
+    const gl=stepOf(game).replace(/^[^:]*:\s*/,''); $('scGameGoal').textContent=gl.charAt(0).toUpperCase()+gl.slice(1);
+    $('scGameTime').textContent=I18N.t(MiniGames.ids.includes(game)&&MiniGames.survive(game)?'sc.briefSurvive':'sc.briefTime',{n:info.time});
+    $('scGameLivesBox').classList.toggle('hidden',!info.lives); $('scGameLives').textContent=I18N.t('sc.briefLives',{n:info.lives});
     // Aucune pub : le défi se joue directement
     $('scAd').disabled=false;
-    $('scAd').querySelector('b').textContent=I18N.t('sc.play');
-    $('scAd').querySelector('use').setAttribute('href',gIcon);
     $('scAdSub').textContent=I18N.t('sc.playSub');
     const m=$('scMsg'); m.className='qz-res'; m.textContent='';
     el.classList.remove('hidden','closing'); void el.offsetWidth; el.classList.add('open');
@@ -1953,7 +1992,7 @@ const SecondChance=(()=>{
     briefTk=tk; view('brief');
     const L=lvl(), info=game==='hack'?{time:HTIME,lives:NeonHack.LIVES}:game==='puzzle'?{time:TIME,lives:0}:MiniGames.cfg(game,L);
     $('brIcon').setAttribute('href',iconOf(game));
-    $('brName').textContent=game==='hack'?'NEON HACK':game==='puzzle'?'BLOCK PUZZLE':I18N.t('mg.'+game+'.name');
+    $('brName').textContent=nameOf(game);
     // Règles pas à pas : 1 principe, 2 action, 3 comment gagner, 4 ce qui fait perdre (+ astuce)
     const ol=$('brSteps'); ol.innerHTML='';
     for(let i=1;i<=4;i++){
@@ -1968,7 +2007,11 @@ const SecondChance=(()=>{
     $('brLivesBox').classList.toggle('hidden',!info.lives); $('brLives').textContent=I18N.t('sc.briefLives',{n:info.lives});
     setTimeout(()=>{ if(mode==='brief') $('scGo').focus({preventScroll:true}); },300);
   }
-  function go(){ if(mode!=='brief'||!briefTk) return; const tk=briefTk; briefTk=null; startPuzzle(tk); }
+  function go(){
+    if(mode!=='brief'||!briefTk) return; const tk=briefTk; briefTk=null;
+    if(chRun!==runId){ chRun=runId; chUsed=0; } chUsed++; updateLifeHud();   // une chance consommée (la reprise par pub ne compte pas)
+    startPuzzle(tk);
+  }
   $('scGo').addEventListener('click',go);
   function startPuzzle(tk){
     if(game==='hack') return startHack(tk);
@@ -2146,7 +2189,7 @@ const SecondChance=(()=>{
   return { open, closeNow,
     pause(){ if(mode==='puzzle') BlockPuzzle.pause(); else if(mode==='hack') NeonHack.pause(); else if(mode==='mini') MiniGames.pause(); },
     resume(){ if(mode==='puzzle') BlockPuzzle.resume(); else if(mode==='hack') NeonHack.resume(); else if(mode==='mini') MiniGames.resume(); },
-    available:()=>true };
+    available:()=>chancesUsed()<MAX_CHANCES, left:()=>MAX_CHANCES-chancesUsed(), MAX:MAX_CHANCES };
 })();
 
 // Défi gagné : retour exactement à l'endroit du choc, avec score, CatJer, niveau et bonus actifs
@@ -2164,7 +2207,7 @@ function revive(){
   // Seuls l'obstacle du choc et ceux qui collent au ballon disparaissent ; le reste du décor est intact
   obstacles=obstacles.filter(o=>o.x>P.x+300||o.x+o.w<P.x-90);
   coins=coins.filter(c=>c.kind!=='red'||c.x>P.x+300||c.x<P.x-60);
-  updateLifeHud(1);
+  updateLifeHud();
   $('btnPause').classList.remove('hidden'); $('hud').classList.remove('hidden');
   Sound.init(); Sound.startMusic(); Sound.power();
   burst(P.x,P.y+20,'#39ff88',40); emit({type:'ring',x:P.x,y:P.y+20,life:.8,size:14,grow:260,color:'#39ff88'});
@@ -2427,7 +2470,10 @@ function updateDying(dt){
   P.vy+=CFG.gravity*D().gravityMul*dt; P.y+=P.vy*dt; P.rot+=3.2*dt;
   if(Math.random()<.8) emit({x:P.x+rand(-15,15),y:P.y+rand(-20,20),vx:rand(-60,60),vy:rand(-120,-40),life:rand(.4,.8),size:rand(8,16),color:pick(['#ff6a00','#ff2fd0','#ffb300']),drag:1});
   // Vie perdue : choix question / pub / fin de partie, proposé à chaque défaite
-  dyingTimer-=dt; if(dyingTimer<=0||P.y>H+150){ if(snap&&snap.runId===runId) SecondChance.open(); else gameOver(); }
+  dyingTimer-=dt; if(dyingTimer<=0||P.y>H+150){
+    if(snap&&snap.runId===runId&&SecondChance.available()) SecondChance.open();
+    else { if(snap&&snap.runId===runId) showBanner(I18N.t('sc.noMore',{m:SecondChance.MAX})); gameOver(); }   // 3 chances utilisées : retour à zéro
+  }
 }
 
 let last=performance.now();
