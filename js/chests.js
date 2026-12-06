@@ -7,9 +7,12 @@
        5 : +20 min, puis +25, +30… (plafond 50 min).
      Le temps compte plus vite dans les modes difficiles
      (Intermédiaire ×1,15, Pro ×1,3) et avec le bonus « Horloge ».
-   • Un coffre gagné en pleine partie est mis de côté (bannière),
-     puis ouvert à la fin de la partie : 3 « ? », le joueur en
-     choisit un, puis découvre ce qu'il y avait dans les deux autres.
+   • Un coffre s'ouvre DÈS qu'il est gagné : la partie se met en
+     pause, bannière + feu d'artifice, puis la fenêtre du coffre :
+     3 « ? », le joueur en choisit un, puis découvre ce qu'il y avait
+     dans les deux autres. « Reprendre la partie » relance le jeu
+     (avec 2 s d'invincibilité). Un coffre non ouvert (fermeture du
+     jeu…) est proposé à la fin de la partie ou au menu.
    • Rareté des coffres : 1er = commun ; 2-4 = rare ; 5-9 = épique ;
      10 et + = légendaire (chance de mythique qui augmente).
      Coffres bonus légendaires / mythiques à gagner dans les coffres.
@@ -183,7 +186,11 @@ window.Chests = (() => {
       showBanner('🎁 ' + tx('earned'), 'chest');
       Sound.record && Sound.record();
       if (typeof firework === 'function' && typeof P === 'object') { firework(P.x + 60, P.y - 40); firework(P.x + 140, P.y + 10); }
-      if (typeof popup === 'function') popup(P.x, P.y - 60, tx('earnedSub'), '#ffd34d', 15);
+      // Ouverture immédiate : la partie se met en pause (sans écran de pause), puis le coffre s'ouvre
+      if (state === 'play' && !modalOpen() && !document.querySelector('.modal.open')) {
+        holding = false; pause(true); pausedByChest = true;
+        setTimeout(() => { if (pausedByChest && state === 'paused') open(true); }, 650);
+      }
     } catch (e) {}
   }
   function fmtLeft(sec) { return sec >= 60 ? tx('min', { n: Math.ceil(sec / 60) }) : tx('sec', { n: Math.max(1, Math.ceil(sec)) }); }
@@ -277,11 +284,11 @@ window.Chests = (() => {
   const rarPill = r => `<span class="cx-rar" style="--c:${RAR[r].c}">${RAR[r][L()]}</span>`;
 
   /* ---------- Fenêtre d'ouverture ---------- */
-  let cur = null, phase = 'idle', chosen = -1;
+  let cur = null, phase = 'idle', chosen = -1, pausedByChest = false;
   const modalOpen = () => $('chestModal') && $('chestModal').classList.contains('open');
   function canOpen() { try { return (state === 'menu' || state === 'over') && !Ads.showing && !Bonus.busy && !document.querySelector('.modal.open'); } catch (e) { return false; } }
-  function open() {
-    if (!S.pending.length || modalOpen()) return;
+  function open(inGame) {
+    if (!S.pending.length || modalOpen()) { if (inGame) resumeRun(); return; }
     cur = S.pending[0]; phase = 'closed'; chosen = -1;
     cur.offers = cur.offers || draw3(cur.t, Math.max(cur.num, S.n));   // tirage gardé si le joueur ferme le jeu en plein milieu
     save();
@@ -323,11 +330,12 @@ window.Chests = (() => {
       $('cxHint').textContent = tx('missed');
       const btns = [];
       if (['b', 'w', 't'].includes(o.kind)) btns.push(`<button type="button" class="btn2 cx-eq" id="cxEquip"><svg class="ic"><use href="#i-check"/></svg> ${tx('equip')}</button>`);
-      btns.push(S.pending.length ? `<button type="button" class="btn" id="cxNext"><svg class="ic"><use href="#i-gift"/></svg> ${tx('next2', { n: S.pending.length })}</button>` : `<button type="button" class="btn" id="cxClose"><svg class="ic"><use href="#i-check"/></svg> ${tx('cont')}</button>`);
+      const endTxt = pausedByChest ? I18N.t('cx.resume') : tx('cont'), endIc = pausedByChest ? 'i-play' : 'i-check';
+      btns.push(S.pending.length ? `<button type="button" class="btn" id="cxNext"><svg class="ic"><use href="#i-gift"/></svg> ${tx('next2', { n: S.pending.length })}</button>` : `<button type="button" class="btn" id="cxClose"><svg class="ic"><use href="#${endIc}"/></svg> ${endTxt}</button>`);
       $('cxBtns').innerHTML = btns.join('');
       const eq = $('cxEquip'); if (eq) eq.addEventListener('click', () => { equip(o.kind, o.id); eq.disabled = true; eq.innerHTML = `<svg class="ic"><use href="#i-check"/></svg> ${tx('equipped')}`; try { Sound.pop(); } catch (e) {} });
-      const nx = $('cxNext'); if (nx) nx.addEventListener('click', () => { close(); setTimeout(open, 280); });
-      const cl = $('cxClose'); if (cl) cl.addEventListener('click', close);
+      const nx = $('cxNext'); if (nx) nx.addEventListener('click', () => { close(true); setTimeout(() => open(pausedByChest), 280); });
+      const cl = $('cxClose'); if (cl) cl.addEventListener('click', () => close());
       phase = 'done';
     }, 900);
   }
@@ -340,10 +348,19 @@ window.Chests = (() => {
       box.appendChild(s); setTimeout(() => s.remove(), 1000);
     }
   }
-  function close() {
+  function close(keepPaused) {
     const m = $('chestModal'); if (!m.classList.contains('open')) return;
     m.classList.remove('open'); m.classList.add('closing'); phase = 'idle';
-    setTimeout(() => { m.classList.add('hidden'); m.classList.remove('closing'); if (!document.querySelector('.modal.open')) document.body.classList.remove('modal-open'); render(); }, 240);
+    setTimeout(() => {
+      m.classList.add('hidden'); m.classList.remove('closing'); if (!document.querySelector('.modal.open')) document.body.classList.remove('modal-open'); render();
+      if (!keepPaused) resumeRun();
+    }, 240);
+  }
+  // Reprise de la partie mise en pause par un coffre (2 s d'invincibilité pour se replacer)
+  function resumeRun() {
+    if (!pausedByChest) return;
+    pausedByChest = false;
+    try { if (state === 'paused') { resume(); holding = false; P.invuln = Math.max(P.invuln, 2); } } catch (e) {}
   }
 
   /* ---------- Collection ---------- */
@@ -613,6 +630,7 @@ window.Chests = (() => {
   return {
     init, tick, render, open, openCollection, skin, world, fx, startRun, onGameOver, powerBonus,
     get pending() { return S.pending.length; },
+    get pausing() { return pausedByChest; },   // partie en pause à cause d'un coffre ouvert
     // Pour les tests automatiques et le réglage de l'équilibrage
     _state: () => JSON.parse(JSON.stringify(S)), _gap: gap, _tier: tierFor, _draw3: draw3, _rate: rate,
     _reload() { load(); render(); try { buildBackground(); } catch (e) {} },   // relit la sauvegarde (tests)

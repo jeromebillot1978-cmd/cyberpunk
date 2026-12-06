@@ -353,13 +353,23 @@ button.pilot small{font-family:var(--fh);font-size:10px;letter-spacing:1px;color
 #scPuzzle,#scHack,#scMini{display:flex;flex-direction:column;flex:1;min-height:0;margin-top:10px}
 #scPuzzle.hidden,#scHack.hidden,#scMini.hidden{display:none!important}
 #scRetry.hidden,#scBrief.hidden{display:none!important}
-#scBrief{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;margin-top:12px}
+#scBrief{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;margin-top:12px;min-height:0;overflow-y:auto;padding-bottom:4px}
 #scBrief .br-ic{width:58px;height:58px;color:var(--cyan);filter:drop-shadow(0 0 10px var(--cyan));animation:brPulse 1.6s ease-in-out infinite}
 @keyframes brPulse{50%{transform:scale(1.08)}}
 #scBrief .br-name{font-family:var(--fh);font-size:clamp(20px,5.5vw,26px);font-weight:900;letter-spacing:2px;color:#fff;text-shadow:0 0 12px var(--pink)}
 #scBrief .br-goal{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:10px;border:1px solid rgba(255,212,0,.6);background:rgba(255,212,0,.08);color:#ffe66b;font-weight:700;font-size:16px}
 #scBrief .br-goal .ic{width:18px;height:18px;flex:none}
-#scBrief .br-help{font-size:17px;line-height:1.45;color:#eee6ff;max-width:440px;margin:4px 0}
+#scBrief .br-how{font-family:var(--fh);font-size:12px;letter-spacing:2px;color:var(--cyan);margin-top:2px}
+#scBrief .br-steps{list-style:none;margin:0;padding:0;display:grid;gap:7px;width:100%;max-width:470px;text-align:left}
+#scBrief .br-steps li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);font-size:15px;line-height:1.35;color:#eee6ff;animation:brStep .4s ease both}
+#scBrief .br-steps li:nth-child(2){animation-delay:.08s}#scBrief .br-steps li:nth-child(3){animation-delay:.16s}#scBrief .br-steps li:nth-child(4){animation-delay:.24s}
+@keyframes brStep{from{opacity:0;transform:translateY(8px)}}
+#scBrief .br-steps i{flex:none;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-family:var(--fh);font-weight:900;font-size:12px;color:#0b0418;background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+#scBrief .br-steps li.win{border-color:rgba(255,212,0,.5);background:rgba(255,212,0,.07)}
+#scBrief .br-steps li.win i{background:#ffd400;box-shadow:0 0 8px #ffd400}
+#scBrief .br-steps li.risk{border-color:rgba(255,42,74,.45);background:rgba(255,42,74,.07)}
+#scBrief .br-steps li.risk i{background:#ff2a4a;box-shadow:0 0 8px #ff2a4a;color:#fff}
+@media (max-height:700px){#scBrief{gap:6px;margin-top:6px}#scBrief .br-ic{width:40px;height:40px}#scBrief .br-steps li{font-size:13.5px;padding:6px 9px}#scBrief .br-steps{gap:5px}}
 #scBrief .br-info{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 #scBrief .br-info span{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:20px;background:rgba(0,240,255,.08);border:1px solid rgba(0,240,255,.35);font-size:13px;color:#bff8ff}
 #scBrief .br-info .ic{width:15px;height:15px}
@@ -663,9 +673,9 @@ body:not(.touch) .touch-only{display:none!important}
       <div id="scBrief" class="hidden">
         <svg class="ic br-ic"><use id="brIcon" href="#i-game"/></svg>
         <div class="br-name" id="brName"></div>
-        <div class="br-goal"><svg class="ic"><use href="#i-trophy"/></svg><span id="brGoal"></span></div>
-        <p class="br-help" id="brHelp"></p>
-        <div class="br-info"><span><svg class="ic"><use href="#i-clock"/></svg><b id="brTime"></b></span><span id="brLivesBox"><svg class="ic"><use href="#i-heart"/></svg><b id="brLives"></b></span></div>
+        <div class="br-info"><span id="brCtrl"><svg class="ic"><use id="brCtrlIc" href="#i-play"/></svg><b id="brCtrlTxt"></b></span><span><svg class="ic"><use href="#i-clock"/></svg><b id="brTime"></b></span><span id="brLivesBox"><svg class="ic"><use href="#i-heart"/></svg><b id="brLives"></b></span></div>
+        <div class="br-how" data-i18n="rules.how"></div>
+        <ol class="br-steps" id="brSteps"></ol>
         <button type="button" class="btn" id="scGo"><svg class="ic"><use href="#i-play"/></svg> <span data-i18n="sc.go"></span></button>
         <div class="br-note"><span data-i18n="sc.goNote"></span><span class="kb-only"> · <span data-i18n="sc.goKey"></span></span></div>
       </div>
@@ -1944,8 +1954,16 @@ const SecondChance=(()=>{
     const L=lvl(), info=game==='hack'?{time:HTIME,lives:NeonHack.LIVES}:game==='puzzle'?{time:TIME,lives:0}:MiniGames.cfg(game,L);
     $('brIcon').setAttribute('href',iconOf(game));
     $('brName').textContent=game==='hack'?'NEON HACK':game==='puzzle'?'BLOCK PUZZLE':I18N.t('mg.'+game+'.name');
-    const gl=stepOf(game).replace(/^[^:]*:\s*/,''); $('brGoal').textContent=gl.charAt(0).toUpperCase()+gl.slice(1);
-    $('brHelp').textContent=I18N.t(game==='hack'?'hk.help':game==='puzzle'?'bp.help':'mg.'+game+'.help');
+    // Règles pas à pas : 1 principe, 2 action, 3 comment gagner, 4 ce qui fait perdre (+ astuce)
+    const ol=$('brSteps'); ol.innerHTML='';
+    for(let i=1;i<=4;i++){
+      const li=document.createElement('li'); if(i===3) li.className='win'; if(i===4) li.className='risk';
+      const n=document.createElement('i'); n.textContent=i; li.appendChild(n);
+      li.appendChild(document.createTextNode(I18N.t('rules.'+game+'.'+i,{n:goalOf(game)}))); ol.appendChild(li);
+    }
+    const drag=['puzzle','dodge','bricks'].includes(game), memo=['simon','pairs'].includes(game);
+    $('brCtrlTxt').textContent=I18N.t(drag?'rules.drag':memo?'rules.memo':'rules.tap');
+    $('brCtrlIc').setAttribute('href',drag?'#i-game':memo?'#i-sound':'#i-target');
     $('brTime').textContent=I18N.t(MiniGames.ids.includes(game)&&MiniGames.survive(game)?'sc.briefSurvive':'sc.briefTime',{n:info.time});
     $('brLivesBox').classList.toggle('hidden',!info.lives); $('brLives').textContent=I18N.t('sc.briefLives',{n:info.lives});
     setTimeout(()=>{ if(mode==='brief') $('scGo').focus({preventScroll:true}); },300);
@@ -2753,7 +2771,7 @@ PG.init().then(()=>{ const v=PG.lbVisible(); $('btnLeaderboard').classList.toggl
    PLATEFORME PLAYGAMA : pause, son, chargement terminé
    ========================================================= */
 // La plateforme met le jeu en pause (onglet caché, pub, menu du portail)
-PG.onPause(p=>{ if(p){ pause(true); Sound.stopMusic(); SecondChance.pause(); } else { SecondChance.resume(); if(state==='paused' && $('pauseScreen').classList.contains('hidden')) resume(); } });
+PG.onPause(p=>{ if(p){ pause(true); Sound.stopMusic(); SecondChance.pause(); } else { SecondChance.resume(); if(state==='paused' && $('pauseScreen').classList.contains('hidden') && !Chests.pausing) resume(); } });   // pas de reprise derrière un coffre ouvert
 // La plateforme coupe / rétablit le son
 PG.onAudio(on=>Sound.setPlatformAudio(on));
 Sound.setPlatformAudio(PG.audioAllowed);
