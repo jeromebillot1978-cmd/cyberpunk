@@ -336,6 +336,16 @@ button.pilot small{font-family:var(--fh);font-size:10px;letter-spacing:1px;color
    ========================================================= */
 .sc-win{max-width:520px}
 .sc-win .modal-title{text-shadow:0 0 8px var(--cyan),0 0 22px var(--violet)}
+.hub-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px auto 0;max-width:380px}
+.hub-btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 10px;border-radius:12px;cursor:pointer;font-family:var(--fh);font-weight:900;font-size:13px;letter-spacing:1.5px;color:#fff;
+  border:2px solid var(--cyan);background:linear-gradient(180deg,rgba(0,240,255,.18),rgba(0,240,255,.05));box-shadow:0 0 14px rgba(0,240,255,.4);transition:transform .15s}
+.hub-btn .ic{width:20px;height:20px;color:var(--cyan)}
+.hub-btn.shop{border-color:#ffc21a;background:linear-gradient(180deg,rgba(255,194,26,.22),rgba(255,194,26,.06));box-shadow:0 0 14px rgba(255,194,26,.45)}
+.hub-btn.shop .ic{color:#ffc21a}
+.hub-btn:hover{transform:translateY(-2px)}
+#topbtns .hub-ib .ic{color:#ffc21a}
+body.in-run #topbtns .hub-ib{display:none}
+@media (max-height:520px) and (orientation:landscape){ .hub-row{margin-top:8px}.hub-btn{padding:8px;font-size:11px} }
 .reset-box{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.1)}
 .btn-danger{border-color:#ff2a4a!important;color:#ffb3c0!important;box-shadow:0 0 10px rgba(255,42,74,.35)!important}
 #resetModal{z-index:40}
@@ -553,6 +563,8 @@ body:not(.touch) .touch-only{display:none!important}
 
   <div id="topbtns">
     <button class="ib hidden" id="btnPause" data-i18n-label="btn.pause"><svg class="ic"><use href="#i-pause"/></svg></button>
+    <button class="ib hub-ib" data-chest-col data-i18n-label="hub.col"><svg class="ic"><use href="#i-trophy"/></svg></button>
+    <button class="ib hub-ib" data-shop-open data-i18n-label="hub.shop"><svg class="ic"><use href="#i-catjer"/></svg></button>
     <button class="ib" id="btnSettings" data-i18n-label="btn.settings"><svg class="ic"><use href="#i-gear"/></svg></button>
     <button class="ib" id="btnMute" data-i18n-label="btn.sound"><svg class="ic"><use href="#i-sound"/></svg></button>
   </div>
@@ -571,13 +583,16 @@ body:not(.touch) .touch-only{display:none!important}
       <div class="btnrow"><button class="btn" id="btnPlay"><svg class="ic"><use href="#i-play"/></svg> <span data-i18n="btn.play"></span></button>
       <button class="btn-ad hidden" data-adbtn="start" id="btnStartBonus"><svg class="ic"><use href="#i-video"/></svg><span><b data-i18n="ad.start"></b><small data-i18n="ad.startSub"></small></span></button>
       <button class="btn2 hidden" id="btnLeaderboard"><svg class="ic"><use href="#i-trophy"/></svg> <span data-i18n="btn.leaderboard"></span></button></div>
+      <div class="hub-row">
+        <button type="button" class="hub-btn" data-chest-col><svg class="ic"><use href="#i-trophy"/></svg> <b data-i18n="hub.col"></b></button>
+        <button type="button" class="hub-btn shop" data-shop-open><svg class="ic"><use href="#i-catjer"/></svg> <span></span></button>
+      </div>
       <div class="chest-prog" id="chestMenu">
         <div class="cp-head"><svg class="ic"><use href="#i-gift"/></svg><span class="cp-txt"></span></div>
         <div class="cp-bar"><i></i></div>
         <div class="cp-meta"><span class="cp-pct"></span><span class="cp-tier"></span></div>
         <div class="cp-btns"><button type="button" class="btn2 cp-open hidden" data-chest-open><svg class="ic"><use href="#i-gift"/></svg> <span></span></button>
-        <button type="button" class="btn2 cp-col" data-chest-col><svg class="ic"><use href="#i-trophy"/></svg> <span></span></button>
-        <button type="button" class="btn2 cp-shop" data-shop-open><svg class="ic"><use href="#i-catjer"/></svg> <span></span></button></div>
+</div>
       </div>
       <div class="help kb-only" data-i18n-html="help.desktop"></div>
       <div class="help touch-only" data-i18n-html="help.touch"></div>
@@ -657,13 +672,16 @@ body:not(.touch) .touch-only{display:none!important}
       <div class="btnrow"><button class="btn" id="btnReplay"><svg class="ic"><use href="#i-replay"/></svg> <span data-i18n="btn.replay"></span></button>
       <button class="btn-ad hidden" data-adbtn="start" id="btnStartBonus2"><svg class="ic"><use href="#i-video"/></svg><span><b data-i18n="ad.start"></b><small data-i18n="ad.startSub"></small></span></button>
       <button class="btn2 hidden" id="btnLeaderboard2"><svg class="ic"><use href="#i-trophy"/></svg> <span data-i18n="btn.leaderboard"></span></button></div>
+      <div class="hub-row">
+        <button type="button" class="hub-btn" data-chest-col><svg class="ic"><use href="#i-trophy"/></svg> <b data-i18n="hub.col"></b></button>
+        <button type="button" class="hub-btn shop" data-shop-open><svg class="ic"><use href="#i-catjer"/></svg> <span></span></button>
+      </div>
       <div class="chest-prog" id="chestOver">
         <div class="cp-head"><svg class="ic"><use href="#i-gift"/></svg><span class="cp-txt"></span></div>
         <div class="cp-bar"><i></i></div>
         <div class="cp-meta"><span class="cp-pct"></span><span class="cp-tier"></span></div>
         <div class="cp-btns"><button type="button" class="btn2 cp-open hidden" data-chest-open><svg class="ic"><use href="#i-gift"/></svg> <span></span></button>
-        <button type="button" class="btn2 cp-col" data-chest-col><svg class="ic"><use href="#i-trophy"/></svg> <span></span></button>
-        <button type="button" class="btn2 cp-shop" data-shop-open><svg class="ic"><use href="#i-catjer"/></svg> <span></span></button></div>
+</div>
       </div>
       <div class="small kb-only" data-i18n="go.key"></div>
     </div>
@@ -1838,7 +1856,7 @@ function startGame(){
   hintsThisRun.clear(); hideTip(); tutStop();
   if(d.tutorial==='full'&&!tutSeen) tutStart(); else if(d.tutorial!=='none') hint('start');   // tutoriel guidé : une seule fois
   $('menu').classList.add('hidden'); $('over').classList.add('hidden'); $('pauseScreen').classList.add('hidden');
-  $('hud').classList.remove('hidden'); $('btnPause').classList.remove('hidden');
+  $('hud').classList.remove('hidden'); $('btnPause').classList.remove('hidden'); document.body.classList.add('in-run');
   renderDiffUI(); updateHud(true);
   if(adBonus){ showBanner(I18N.t('ad.startGo')); Sound.power(); burst(P.x,P.y+20,'#ffc21a',36); }
   else if(cx.msg){ showBanner(cx.msg); Sound.power(); burst(P.x,P.y+20,'#00e5ff',28); }
@@ -1869,7 +1887,7 @@ function gameOver(){
   $('recordBadge').classList.toggle('hidden',!newRecord);
   $('goOnline').textContent='';
   if(PG.lbVisible()) PG.setScore('best_'+cid, score).then(ok=>{ if(ok&&state==='over') $('goOnline').innerHTML=ico('trophy')+' '+I18N.t('go.sent'); });
-  $('over').classList.remove('hidden'); $('hud').classList.add('hidden'); $('btnPause').classList.add('hidden');
+  $('over').classList.remove('hidden'); $('hud').classList.add('hidden'); $('btnPause').classList.add('hidden'); document.body.classList.remove('in-run');
   runMinOrder=D().order; renderDiffUI();
   canRestart=false; setTimeout(()=>{ if(!Bonus.busy) canRestart=true; },650);
   Bonus.onGameOver(coinsCount);
@@ -2801,7 +2819,7 @@ function resetGame(){
   const step=(name,f)=>{ try{ f(); }catch(err){ console.error('Réinitialisation ('+name+') :',err); } };   // une étape en échec n'empêche pas les autres
   // Partie en cours abandonnée, paramètres fermés : retour au menu
   step('partie',()=>{ SecondChance.closeNow(); tutStop(); hideTip(); Sound.stopMusic(); });
-  state='menu'; settingsResume=false;
+  state='menu'; settingsResume=false; document.body.classList.remove('in-run');
   for(const id of ['hud','over','pauseScreen','btnPause','settings']) $(id).classList.add('hidden');
   $('menu').classList.remove('hidden');
   step('scores',()=>{ for(const d of DIFF_LIST){ store.set(bestKey(d.id),'0'); bests[d.id]=0; } store.set('sp_best','0'); });

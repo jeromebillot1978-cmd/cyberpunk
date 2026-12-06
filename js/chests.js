@@ -415,7 +415,6 @@ window.Chests = (() => {
       el.querySelector('.cp-bar i').style.width = pct + '%';
       el.querySelector('.cp-tier').innerHTML = tx('nextTier', { r: rarPill(nextR) });
       const ob = el.querySelector('.cp-open'); ob.classList.toggle('hidden', !n); ob.querySelector('span').textContent = n > 1 ? tx('openN', { n }) : tx('open');
-      el.querySelector('.cp-col span').textContent = tx('collection');
     }
   }
 
