@@ -957,24 +957,25 @@ let seenTips = {}; try{ seenTips = JSON.parse(store.get('sp_tips','{}'))||{}; }c
 /* =========================================================
    AUDIO — fichiers audio embarqués (dossier audio/, licence CC0,
    voir audio/CREDITS.txt), joués via Web Audio.
-   Musique : boucle « Cyber City Night » (Beatscribe).
+   Musique : synthwave d'origine (La m - Fa - Do - Sol), un fichier par tempo.
    Bruitages : packs Kenney (Sci-Fi, Digital, Interface) + jingles Beatscribe.
    ========================================================= */
 const Sound = (()=>{
-  const FILES = ['flap','coin','power','shield_break','smash','hit','warn','level','pop','record','game_over','blue','penalty','quiz_open','quiz_good','quiz_bad','music'];
+  const FILES = ['flap','coin','power','shield_break','smash','hit','warn','level','pop','record','game_over','blue','penalty','quiz_open','quiz_good','quiz_bad','music_98','music_112','music_132'];
   const buf = {}, raw = {};
   let ac=null, master, sfx, music, comp, musicSrc=null;
   let muted = store.get('sp_muted','0')==='1', platformAudio = true, adAudio = true, hidden = false;
   const gainNow = ()=> (muted||!platformAudio||!adAudio||hidden) ? 0 : 0.9;
   let musicOn=false;
-  const musicRate=()=>1+(D().bpm-112)/112*0.5;
+  const musicName=()=>'music_'+D().bpm;        // le tempo suit la difficulté
+  let playing='';
   // Téléchargement dès le chargement (les fichiers sont dans l'archive du jeu)
   const loaded = Promise.all(FILES.map(n=>fetch('audio/'+n+'.mp3').then(r=>r.ok?r.arrayBuffer():null).then(b=>{ raw[n]=b; }).catch(()=>{})));
   function decodeAll(){
     for(const n of FILES){
       if(buf[n]||!raw[n]) continue;
       const b=raw[n]; raw[n]=null;
-      try{ ac.decodeAudioData(b, d=>{ buf[n]=d; if(n==='music'&&musicOn&&!musicSrc) playMusic(); }, ()=>{}); }catch(e){}
+      try{ ac.decodeAudioData(b, d=>{ buf[n]=d; if(n===musicName()&&musicOn&&!musicSrc) playMusic(); }, ()=>{}); }catch(e){}
     }
   }
   function init(){
@@ -995,15 +996,16 @@ const Sound = (()=>{
     s.connect(g); g.connect(sfx); s.start(ac.currentTime+delay);
   }
   function playMusic(){
-    if(!buf.music||musicSrc) return;
-    musicSrc=ac.createBufferSource(); musicSrc.buffer=buf.music; musicSrc.loop=true;
-    musicSrc.playbackRate.value=musicRate();      // le tempo suit un peu la difficulté (lent / normal / rapide)
+    const n=musicName(); if(!buf[n]||musicSrc) return;
+    const loop=960/D().bpm;                      // durée des 4 mesures, en secondes
+    musicSrc=ac.createBufferSource(); musicSrc.buffer=buf[n]; playing=n;
+    musicSrc.loop=true; musicSrc.loopStart=loop; musicSrc.loopEnd=2*loop;   // boucle sans silence du mp3
     musicSrc.connect(music); musicSrc.start();
   }
   function startMusic(){
     if(!ac||musicOn) return; musicOn=true;
     playMusic();
-    music.gain.cancelScheduledValues(ac.currentTime); music.gain.setTargetAtTime(0.42,ac.currentTime,0.3);
+    music.gain.cancelScheduledValues(ac.currentTime); music.gain.setTargetAtTime(0.55,ac.currentTime,0.3);
   }
   function stopMusic(){
     if(!ac||!musicOn) return; musicOn=false;
@@ -1019,7 +1021,7 @@ const Sound = (()=>{
     toggleMute(){ muted=!muted; store.set('sp_muted',muted?'1':'0'); apply(); return muted; },
     setPlatformAudio(on){ platformAudio=on!==false; apply(); },
     setAdAudio(on){ adAudio=on!==false; apply(); },
-    setTempo(){ if(musicSrc) musicSrc.playbackRate.value=musicRate(); },
+    setTempo(){ if(musicSrc&&playing!==musicName()){ try{ musicSrc.stop(); }catch(e){} musicSrc=null; playMusic(); } },
     flap(){ play('flap',0.35,rand(0.95,1.08)); },
     coin(c=0){ play('coin',0.55,1+Math.min(c,10)*0.035); },
     power(){ play('power',0.7); },

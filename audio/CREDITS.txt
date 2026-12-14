@@ -2,8 +2,8 @@ Sun Pilot: Neon Skies — audio credits
 All audio files in this folder are released under Creative Commons Zero (CC0 1.0, public domain).
 
 Music
-- music.mp3 — "Cyber City Night" (no drums), by Beatscribe (beatscribe.itch.io), CC0
-  Source: github.com/Beatscribe/homebrew_vgm (GB/free_demos)
+- music_98.mp3, music_112.mp3, music_132.mp3 — musique synthwave originale de Sun Pilot
+  (générée par le code du jeu, un fichier par niveau de difficulté)
 - record.mp3 (victory), game_over.mp3 — SNES-style fanfares by Beatscribe, CC0
 
 Sound effects — Kenney (www.kenney.nl), CC0
